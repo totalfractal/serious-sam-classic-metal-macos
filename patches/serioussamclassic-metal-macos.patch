@@ -595,10 +595,21 @@ index 6163d80..47e0977 100644
    CPrintF("=====================================\n");
    CPrintF("%s performance testing ...\n", (const char *) strAPI);
 diff --git a/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
-index 997576b..1c9d527 100644
+index 997576b..5276521 100644
 --- a/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
-@@ -257,6 +257,22 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
+@@ -29,6 +29,10 @@ with this program; if not, write to the Free Software Foundation, Inc.,
+ // used for occlusion query
+ #include <Engine/Graphics/Vulkan/SvkMain.h>
+ #endif // SE1_VULKAN
++#ifdef SE1_METAL
++// used for reading the previous frame's depth buffer
++#include <Engine/Graphics/Metal/MtlMain.h>
++#endif // SE1_METAL
+ 
+ 
+ 
+@@ -257,6 +261,29 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
      return;
    }
  #endif // SE1_VULKAN
@@ -606,15 +617,22 @@ index 997576b..1c9d527 100644
 +#ifdef SE1_METAL
 +  if (eAPI == GAT_MTL)
 +  {
-+    // Native Metal prototype: occlusion queries are not implemented. Report
-+    // all queried points as not visible; the engine already disables this
-+    // path on Apple Silicon for non-GL renderers.
++    // This runs at the start of a frame, before the new frame's commands are
++    // committed. EndFrame waited for the GPU, so the shared depth texture
++    // still contains the previous frame's final depth.
++    _sfStats.StartTimer(CStatForm::STI_GFXAPI);
 +    for (INDEX idi = 0; idi < ctCount; idi++)
 +    {
 +      DepthInfo &di = pdi[idi];
 +      if (iMirrorLevel != di.di_iMirrorLevel || _iCheckIteration != di.di_iSwapLastRequest) continue;
-+      di.di_bVisible = FALSE;
++      FLOAT fPointOoK;
++      if (_pGfx->gl_MtlMain->GetDepthPixel(di.di_pixI, di.di_pixJ, fPointOoK)) {
++        di.di_bVisible = (di.di_fOoK < fPointOoK);
++      } else {
++        di.di_bVisible = FALSE;
++      }
 +    }
++    _sfStats.StopTimer(CStatForm::STI_GFXAPI);
 +    return;
 +  }
 +#endif // SE1_METAL
@@ -2236,10 +2254,10 @@ index 0000000..3ffc78d
 +#endif // SE1_METAL
 diff --git a/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h
 new file mode 100644
-index 0000000..ba4c1bb
+index 0000000..f8a7014
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,191 @@
 +/* Copyright (c) 2002-2012 Croteam Ltd.
 +   Native Metal prototype renderer for Serious Engine 1.
 +
@@ -2404,6 +2422,10 @@ index 0000000..ba4c1bb
 +  void WaitForGPU();
 +  void DrawTriangles(unsigned int indexCount, const unsigned int *indices);
 +
++  // Read one pixel from the previous completed frame's depth buffer (used by
++  // the lens-flare visibility check). Returns FALSE if readback is unavailable.
++  BOOL GetDepthPixel(int iX, int iY, FLOAT &fDepth);
++
 +  // textures
 +  void SetTexture(unsigned int textureUnit, unsigned int textureId, const MtlSamplerFlags &flags);
 +  unsigned int CreateTexture();
@@ -2429,10 +2451,10 @@ index 0000000..ba4c1bb
 +#endif // SE_INCL_MTLMAIN_H
 diff --git a/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm
 new file mode 100644
-index 0000000..5e59b76
+index 0000000..0ab32c3
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm
-@@ -0,0 +1,1435 @@
+@@ -0,0 +1,1457 @@
 +/* Copyright (c) 2002-2012 Croteam Ltd.
 +   Native Metal prototype renderer for Serious Engine 1.
 +
@@ -2781,6 +2803,7 @@ index 0000000..5e59b76
 +  id<MTLTexture> depthTexture;
 +  unsigned int depthWidth;
 +  unsigned int depthHeight;
++  bool depthValid;
 +  id<MTLTexture> whiteTexture;
 +  id<MTLSamplerState> whiteSampler;
 +  unsigned int whiteTextureId;
@@ -2808,7 +2831,8 @@ index 0000000..5e59b76
 +  : device(nil), queue(nil), sdlView(NULL), window(NULL), layer(nil),
 +    fnVertex(nil), fnFragment(nil), fnFragmentAlpha(nil), fnClearVertex(nil), fnClearFragment(nil),
 +    fnDepthClearFragment(nil), clearColorPipeline(nil), clearDepthPipeline(nil),
-+    depthTexture(nil), depthWidth(0), depthHeight(0), whiteTexture(nil), whiteSampler(nil),
++    depthTexture(nil), depthWidth(0), depthHeight(0), depthValid(false),
++    whiteTexture(nil), whiteSampler(nil),
 +    whiteTextureId(0), nextTextureId(1),
 +    drawable(nil), commandBuffer(nil), encoder(nil), inFrame(false),
 +    viewportX(0), viewportY(0), viewportW(0), viewportH(0),
@@ -3507,11 +3531,14 @@ index 0000000..5e59b76
 +      dd.height = (NSUInteger)h;
 +      dd.mipmapLevelCount = 1;
 +      dd.usage = MTLTextureUsageRenderTarget;
-+      dd.storageMode = MTLStorageModePrivate;
++      // Shared on Apple Silicon: after EndFrame has waited for the GPU, the
++      // lens-flare visibility check reads a few pixels directly on the CPU.
++      dd.storageMode = MTLStorageModeShared;
 +      m->depthTexture = [m->device newTextureWithDescriptor:dd];
 +      if (m->depthTexture == nil) FatalError("Metal: failed to create a %dx%d depth texture", w, h);
 +      m->depthWidth = (unsigned int)w;
 +      m->depthHeight = (unsigned int)h;
++      m->depthValid = false;
 +    }
 +
 +    id<CAMetalDrawable> dr = [m->layer nextDrawable];
@@ -3575,10 +3602,27 @@ index 0000000..5e59b76
 +    m->commandBuffer = nil;
 +    m->drawable = nil;
 +    m->inFrame = false;
++    m->depthValid = true;
 +
 +    m->retiredBuffers.clear();
 +    m->texturesToDelete.clear();
 +  }
++}
++
++BOOL MtlMain::GetDepthPixel(int iX, int iY, FLOAT &fDepth)
++{
++  MtlImpl *m = pImpl;
++  if (m == NULL || m->depthTexture == nil || !m->depthValid) return FALSE;
++  if (iX < 0 || iY < 0) return FALSE;
++  if ((unsigned int)iX >= m->depthWidth || (unsigned int)iY >= m->depthHeight) return FALSE;
++
++  float f = 1.0f;
++  [m->depthTexture getBytes:&f
++                bytesPerRow:sizeof(float)
++                 fromRegion:MTLRegionMake2D((NSUInteger)iX, (NSUInteger)iY, 1, 1)
++                mipmapLevel:0];
++  fDepth = f;
++  return TRUE;
 +}
 +
 +void MtlMain::WaitForGPU()
@@ -5011,10 +5055,21 @@ index 6163d80..47e0977 100644
    CPrintF("=====================================\n");
    CPrintF("%s performance testing ...\n", (const char *) strAPI);
 diff --git a/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
-index 997576b..1c9d527 100644
+index 997576b..5276521 100644
 --- a/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
-@@ -257,6 +257,22 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
+@@ -29,6 +29,10 @@ with this program; if not, write to the Free Software Foundation, Inc.,
+ // used for occlusion query
+ #include <Engine/Graphics/Vulkan/SvkMain.h>
+ #endif // SE1_VULKAN
++#ifdef SE1_METAL
++// used for reading the previous frame's depth buffer
++#include <Engine/Graphics/Metal/MtlMain.h>
++#endif // SE1_METAL
+ 
+ 
+ 
+@@ -257,6 +261,29 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
      return;
    }
  #endif // SE1_VULKAN
@@ -5022,15 +5077,22 @@ index 997576b..1c9d527 100644
 +#ifdef SE1_METAL
 +  if (eAPI == GAT_MTL)
 +  {
-+    // Native Metal prototype: occlusion queries are not implemented. Report
-+    // all queried points as not visible; the engine already disables this
-+    // path on Apple Silicon for non-GL renderers.
++    // This runs at the start of a frame, before the new frame's commands are
++    // committed. EndFrame waited for the GPU, so the shared depth texture
++    // still contains the previous frame's final depth.
++    _sfStats.StartTimer(CStatForm::STI_GFXAPI);
 +    for (INDEX idi = 0; idi < ctCount; idi++)
 +    {
 +      DepthInfo &di = pdi[idi];
 +      if (iMirrorLevel != di.di_iMirrorLevel || _iCheckIteration != di.di_iSwapLastRequest) continue;
-+      di.di_bVisible = FALSE;
++      FLOAT fPointOoK;
++      if (_pGfx->gl_MtlMain->GetDepthPixel(di.di_pixI, di.di_pixJ, fPointOoK)) {
++        di.di_bVisible = (di.di_fOoK < fPointOoK);
++      } else {
++        di.di_bVisible = FALSE;
++      }
 +    }
++    _sfStats.StopTimer(CStatForm::STI_GFXAPI);
 +    return;
 +  }
 +#endif // SE1_METAL
@@ -6652,10 +6714,10 @@ index 0000000..3ffc78d
 +#endif // SE1_METAL
 diff --git a/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h
 new file mode 100644
-index 0000000..ba4c1bb
+index 0000000..f8a7014
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,191 @@
 +/* Copyright (c) 2002-2012 Croteam Ltd.
 +   Native Metal prototype renderer for Serious Engine 1.
 +
@@ -6820,6 +6882,10 @@ index 0000000..ba4c1bb
 +  void WaitForGPU();
 +  void DrawTriangles(unsigned int indexCount, const unsigned int *indices);
 +
++  // Read one pixel from the previous completed frame's depth buffer (used by
++  // the lens-flare visibility check). Returns FALSE if readback is unavailable.
++  BOOL GetDepthPixel(int iX, int iY, FLOAT &fDepth);
++
 +  // textures
 +  void SetTexture(unsigned int textureUnit, unsigned int textureId, const MtlSamplerFlags &flags);
 +  unsigned int CreateTexture();
@@ -6845,10 +6911,10 @@ index 0000000..ba4c1bb
 +#endif // SE_INCL_MTLMAIN_H
 diff --git a/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm
 new file mode 100644
-index 0000000..5e59b76
+index 0000000..0ab32c3
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm
-@@ -0,0 +1,1435 @@
+@@ -0,0 +1,1457 @@
 +/* Copyright (c) 2002-2012 Croteam Ltd.
 +   Native Metal prototype renderer for Serious Engine 1.
 +
@@ -7197,6 +7263,7 @@ index 0000000..5e59b76
 +  id<MTLTexture> depthTexture;
 +  unsigned int depthWidth;
 +  unsigned int depthHeight;
++  bool depthValid;
 +  id<MTLTexture> whiteTexture;
 +  id<MTLSamplerState> whiteSampler;
 +  unsigned int whiteTextureId;
@@ -7224,7 +7291,8 @@ index 0000000..5e59b76
 +  : device(nil), queue(nil), sdlView(NULL), window(NULL), layer(nil),
 +    fnVertex(nil), fnFragment(nil), fnFragmentAlpha(nil), fnClearVertex(nil), fnClearFragment(nil),
 +    fnDepthClearFragment(nil), clearColorPipeline(nil), clearDepthPipeline(nil),
-+    depthTexture(nil), depthWidth(0), depthHeight(0), whiteTexture(nil), whiteSampler(nil),
++    depthTexture(nil), depthWidth(0), depthHeight(0), depthValid(false),
++    whiteTexture(nil), whiteSampler(nil),
 +    whiteTextureId(0), nextTextureId(1),
 +    drawable(nil), commandBuffer(nil), encoder(nil), inFrame(false),
 +    viewportX(0), viewportY(0), viewportW(0), viewportH(0),
@@ -7923,11 +7991,14 @@ index 0000000..5e59b76
 +      dd.height = (NSUInteger)h;
 +      dd.mipmapLevelCount = 1;
 +      dd.usage = MTLTextureUsageRenderTarget;
-+      dd.storageMode = MTLStorageModePrivate;
++      // Shared on Apple Silicon: after EndFrame has waited for the GPU, the
++      // lens-flare visibility check reads a few pixels directly on the CPU.
++      dd.storageMode = MTLStorageModeShared;
 +      m->depthTexture = [m->device newTextureWithDescriptor:dd];
 +      if (m->depthTexture == nil) FatalError("Metal: failed to create a %dx%d depth texture", w, h);
 +      m->depthWidth = (unsigned int)w;
 +      m->depthHeight = (unsigned int)h;
++      m->depthValid = false;
 +    }
 +
 +    id<CAMetalDrawable> dr = [m->layer nextDrawable];
@@ -7991,10 +8062,27 @@ index 0000000..5e59b76
 +    m->commandBuffer = nil;
 +    m->drawable = nil;
 +    m->inFrame = false;
++    m->depthValid = true;
 +
 +    m->retiredBuffers.clear();
 +    m->texturesToDelete.clear();
 +  }
++}
++
++BOOL MtlMain::GetDepthPixel(int iX, int iY, FLOAT &fDepth)
++{
++  MtlImpl *m = pImpl;
++  if (m == NULL || m->depthTexture == nil || !m->depthValid) return FALSE;
++  if (iX < 0 || iY < 0) return FALSE;
++  if ((unsigned int)iX >= m->depthWidth || (unsigned int)iY >= m->depthHeight) return FALSE;
++
++  float f = 1.0f;
++  [m->depthTexture getBytes:&f
++                bytesPerRow:sizeof(float)
++                 fromRegion:MTLRegionMake2D((NSUInteger)iX, (NSUInteger)iY, 1, 1)
++                mipmapLevel:0];
++  fDepth = f;
++  return TRUE;
 +}
 +
 +void MtlMain::WaitForGPU()

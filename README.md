@@ -15,8 +15,8 @@ the Vulkan backend, and has no Vulkan loader or MoltenVK dependency. The render 
 
 The patched engine source is the
 [`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
-fork: default branch `metal-prototype` (tag `metal-preview-3`, commit
-`b26787f07f1a8dfc210a6f03fc8be773f0b7ecc7`) on top of upstream. This repository is the
+fork: default branch `metal-prototype` (tag `metal-preview-4`, commit
+`84404867537f891ea392d76e65c1c88cfa500ab6`) on top of upstream. This repository is the
 distribution — installer, combined patch, documentation and screenshots. It contains
 **no game data and no prebuilt binaries**. You need your own copy of the game(s).
 
@@ -36,6 +36,10 @@ distribution — installer, combined patch, documentation and screenshots. It co
   first-person Oasis gameplay with the HUD, weapon, crosshair and health/ammo panels.
 - **TSE** — recorded demo `auto-demo0001` reaches the **TechTest** area (jungle, temple,
   stone geometry, sky).
+- **Lens flares** — depth-check visibility now reads the previous frame's depth. TFE
+  Hatshepsut showed the sun flare while the depth point was visible and hid it when the
+  point was behind geometry; the TSE demo showed the same sun flare in TechTest. The
+  engine's existing visibility cache delays the result by one frame.
 - **Fullscreen smoke** — TFE Oasis at 2560×1440 worked.
 - **Installer** — a clean end-to-end run from a fresh copy of this repository cloned the
   fork at the pinned commit, built and installed both games, created both app bundles and
@@ -113,7 +117,7 @@ Options:
    installed with `brew install` unless `--skip-deps` is given. **No Vulkan loader,
    Vulkan headers or MoltenVK are needed.**
 2. Clones `totalfractal/serious-sam-classic-metal-engine` at the pinned commit
-   `b26787f07f1a8dfc210a6f03fc8be773f0b7ecc7` into
+   `84404867537f891ea392d76e65c1c88cfa500ab6` into
    `~/Library/Application Support/SeriousSamClassic-Metal-macOS/source/SeriousSamClassic`.
    No patch is applied by the installer: the fork branch already contains the Metal backend.
 3. Copies your game data into `SamTFE/` and/or `SamTSE/` (without your Windows `Bin/`),
@@ -277,7 +281,9 @@ raster lock, swap-buffer and window/canvas paths (`ViewPort.cpp`, `MainWindow.cp
 texture branches and function pointers (`Gfx_wrapper.cpp`), 2D fill/line/clear paths
 (`DrawPort.cpp`, `DrawPort_RenderScene.cpp`), texture formats (`Texture.cpp`), Metal
 adapters and the graphics-API menu (`Adapter.cpp`, `Menu.cpp`, `SeriousSam.cpp`), depth
-check and benchmark strings, CMake options and sources.
+check and benchmark strings, CMake options and sources. For lens flares,
+`DepthCheck.cpp` reads one depth pixel per active flare point from the previous completed
+Metal frame and compares it using the engine's existing one-frame-delayed visibility check.
 
 Rendering details, coordinate/matrix conventions and the language workarounds needed to
 mix engine headers with Objective-C++ are described in
@@ -285,8 +291,9 @@ mix engine headers with Objective-C++ are described in
 
 ## Limitations of the prototype
 
-- No occlusion queries (lens-flare visibility returns not-visible, as in the Vulkan port on
-  Apple Silicon), no clip planes, no truform, no texture LOD bias, no gamma adjustment.
+- No clip planes (mirrors/custom clips, same as the Vulkan port), no truform, no texture
+  LOD bias, no gamma adjustment. Lens-flare visibility is a CPU readback of the previous
+  frame's shared depth texture (one frame delay), not a GPU occlusion-query pool.
 - No MSAA, no render-to-texture / shadow-map render passes.
 - One frame in flight, `waitUntilCompleted` each frame — correctness first, not tuned for
   performance. No benchmark has been made.

@@ -3,7 +3,7 @@
 Status: **experimental prototype**. This repository is the separate home of the native
 Metal renderer. The patched engine source is the
 [`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
-fork, branch `metal-prototype` (tag `metal-preview-3`). The Vulkan → MoltenVK port lives in
+fork, branch `metal-prototype` (tag `metal-preview-4`). The Vulkan → MoltenVK port lives in
 [`totalfractal/serious-sam-classic-vulkan-macos`](https://github.com/totalfractal/serious-sam-classic-vulkan-macos).
 
 It adds a renderer that talks to **Metal directly**. A Metal-only build
@@ -171,6 +171,12 @@ The full diff is
   with a fullscreen triangle and two dedicated pipelines: depth clear writes the given
   value through `[[depth(any)]]` and masks colour writes. The triangle is restricted by the
   active viewport/scissor; the drawport state is restored afterwards.
+- Lens flare visibility uses the engine's delayed depth check (`gap_iOptimizeDepthReads`,
+  default 1). The depth target is `MTLStorageModeShared`; `EndFrame` waits for the GPU, so
+  at the start of the next frame `UpdateDepthPointsVisibility()` can read the required
+  pixels with `MTLTexture getBytes:` and compare `fOoK < depth`. A missing or not-yet-valid
+  depth texture reports the point as not visible. This is a small CPU readback (one pixel
+  per active flare point), not a GPU occlusion-query pool; visibility lags one frame.
 
 ### Build / language notes
 
@@ -214,17 +220,22 @@ Apple M1 Pro, macOS 26.5.2, arm64, 1280×720 windowed, Metal-only builds
   first-person HUD, weapon and crosshair were visible.
   Capture: [fullscreen HUD](../screenshots/tfe-oasis-fullscreen-hud.png).
 - **Installer** — a clean end-to-end install from a fresh copy of this repository cloned the
-  fork's `metal-prototype` branch at `b26787f`, built both games with the Metal-only flags
+  fork's `metal-prototype` branch at `8440486`, built both games with the Metal-only flags
   and created both app bundles, shortcuts and `sam_iGfxAPI=2` settings. The installed TFE
   bundle ran `+level Levels/06_Oasis.wld` with the HUD; the installed TSE bundle played the
   demo. `otool -L` over the installed binaries found Metal frameworks and no Vulkan or
   MoltenVK libraries.
+- **Lens flares** — TFE `+level Levels/01_Hatshepsut.wld` showed the sun flare with its
+  depth point visible (`fOoK=0.8955 < depth=0.8979`) and hid it when the point was behind
+  geometry (`fOoK=0.8934 > depth=0.8412`). The TSE `auto-demo0001` run showed the sun flare
+  in the TechTest area; its depth check reported both `visible=1` and `visible=0` frames.
+  This was verified with temporary logging, removed before the final commit.
 
 ### Not implemented / limits of the prototype
 
-- No occlusion queries (the lens-flare visibility check returns not-visible, like the
-  Vulkan port on Apple Silicon). No clip planes (mirrors/custom clips, same as Vulkan
-  port), no truform, no texture LOD bias, no gamma/brightness adjustment.
+- No clip planes (mirrors/custom clips, same as Vulkan port), no truform, no texture LOD
+  bias, no gamma/brightness adjustment. Lens-flare visibility is a CPU readback of the
+  previous frame's shared depth texture (one frame delay), not a GPU occlusion-query pool.
 - No MSAA and no render-to-texture / shadow-map render passes. One frame in flight;
   `waitUntilCompleted` every frame — correctness first, not tuned for performance.
 - 2D points, 3D lines without index lists and `GrabScreen` are no-ops (same as the Vulkan
