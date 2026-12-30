@@ -4125,7 +4125,7 @@ index 78c58fc..93ebb54 100644
  #else
  extern HWND _hwndMain;
 diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu.cpp
-index 55d55aa..1d9a42f 100644
+index 55d55aa..9c63f7e 100644
 --- a/SamTFE/Sources/SeriousSam/Menu.cpp
 +++ b/SamTFE/Sources/SeriousSam/Menu.cpp
 @@ -496,6 +496,7 @@ CMGButton mgPlayerProfileOptions;
@@ -4182,7 +4182,7 @@ index 55d55aa..1d9a42f 100644
 -#endif // SE1_D3D
 +  _ctDisplayAPIOrder = 0;
 +  _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_OGL;
-+  _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("OpenGL");
++  _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("OpenGL"), 4);
 +  _ctDisplayAPIOrder++;
  #ifdef SE1_VULKAN
 -  case GAT_VK: return GAT_VK;
@@ -4190,14 +4190,14 @@ index 55d55aa..1d9a42f 100644
 -  default: ASSERT(FALSE); return 0;
 +  if (_pGfx->HasAPI(GAT_VK)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_VK;
-+    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Vulkan");
++    _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("Vulkan"), 4);
 +    _ctDisplayAPIOrder++;
    }
 +#endif
 +#ifdef SE1_METAL
 +  if (_pGfx->HasAPI(GAT_MTL)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_MTL;
-+    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Metal (prototype)");
++    _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("Metal (prototype)"), 4);
 +    _ctDisplayAPIOrder++;
 +  }
 +#endif
@@ -8514,7 +8514,7 @@ index 78c58fc..93ebb54 100644
  #else
  extern HWND _hwndMain;
 diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu.cpp
-index 55d55aa..1d9a42f 100644
+index 55d55aa..9c63f7e 100644
 --- a/SamTSE/Sources/SeriousSam/Menu.cpp
 +++ b/SamTSE/Sources/SeriousSam/Menu.cpp
 @@ -496,6 +496,7 @@ CMGButton mgPlayerProfileOptions;
@@ -8571,7 +8571,7 @@ index 55d55aa..1d9a42f 100644
 -#endif // SE1_D3D
 +  _ctDisplayAPIOrder = 0;
 +  _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_OGL;
-+  _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("OpenGL");
++  _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("OpenGL"), 4);
 +  _ctDisplayAPIOrder++;
  #ifdef SE1_VULKAN
 -  case GAT_VK: return GAT_VK;
@@ -8579,14 +8579,14 @@ index 55d55aa..1d9a42f 100644
 -  default: ASSERT(FALSE); return 0;
 +  if (_pGfx->HasAPI(GAT_VK)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_VK;
-+    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Vulkan");
++    _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("Vulkan"), 4);
 +    _ctDisplayAPIOrder++;
    }
 +#endif
 +#ifdef SE1_METAL
 +  if (_pGfx->HasAPI(GAT_MTL)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_MTL;
-+    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Metal (prototype)");
++    _astrDisplayAPITexts[_ctDisplayAPIOrder] = TranslateConst(RADIOTRANS("Metal (prototype)"), 4);
 +    _ctDisplayAPIOrder++;
 +  }
 +#endif

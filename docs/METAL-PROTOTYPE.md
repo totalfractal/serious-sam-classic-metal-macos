@@ -3,7 +3,7 @@
 Status: **experimental prototype**. This repository is the separate home of the native
 Metal renderer. The patched engine source is the
 [`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
-fork, branch `metal-prototype` (tag `metal-preview-1`). The Vulkan → MoltenVK port lives in
+fork, branch `metal-prototype` (tag `metal-preview-2`). The Vulkan → MoltenVK port lives in
 [`totalfractal/serious-sam-classic-vulkan-macos`](https://github.com/totalfractal/serious-sam-classic-vulkan-macos).
 
 It adds a renderer that talks to **Metal directly**. A Metal-only build
@@ -214,7 +214,7 @@ Apple M1 Pro, macOS 26.5.2, arm64, 1280×720 windowed, Metal-only builds
   first-person HUD, weapon and crosshair were visible.
   Capture: [fullscreen HUD](../screenshots/tfe-oasis-fullscreen-hud.png).
 - **Installer** — a clean end-to-end install from a fresh copy of this repository cloned the
-  fork's `metal-prototype` branch at `64300ad`, built both games with the Metal-only flags
+  fork's `metal-prototype` branch at `1363dd6`, built both games with the Metal-only flags
   and created both app bundles, shortcuts and `sam_iGfxAPI=2` settings. The installed TFE
   bundle ran `+level Levels/06_Oasis.wld` with the HUD; the installed TSE bundle played the
   demo. `otool -L` over the installed binaries found Metal frameworks and no Vulkan or

@@ -15,8 +15,8 @@ the Vulkan backend, and has no Vulkan loader or MoltenVK dependency. The render 
 
 The patched engine source is the
 [`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
-fork: default branch `metal-prototype` (tag `metal-preview-1`, commit
-`64300adfa7bbf7bb835e21bdea6bef3f5f44c10e`) on top of upstream. This repository is the
+fork: default branch `metal-prototype` (tag `metal-preview-2`, commit
+`1363dd6992ff9c3cae0e534b6ad24fd142fe0902`) on top of upstream. This repository is the
 distribution — installer, combined patch, documentation and screenshots. It contains
 **no game data and no prebuilt binaries**. You need your own copy of the game(s).
 
@@ -113,7 +113,7 @@ Options:
    installed with `brew install` unless `--skip-deps` is given. **No Vulkan loader,
    Vulkan headers or MoltenVK are needed.**
 2. Clones `totalfractal/serious-sam-classic-metal-engine` at the pinned commit
-   `64300adfa7bbf7bb835e21bdea6bef3f5f44c10e` into
+   `1363dd6992ff9c3cae0e534b6ad24fd142fe0902` into
    `~/Library/Application Support/SeriousSamClassic-Metal-macOS/source/SeriousSamClassic`.
    No patch is applied by the installer: the fork branch already contains the Metal backend.
 3. Copies your game data into `SamTFE/` and/or `SamTSE/` (without your Windows `Bin/`),
