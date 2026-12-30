@@ -1,4 +1,18 @@
+diff --git a/README.md b/README.md
+index 5df7b18..1d90313 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,8 @@
++> **Metal prototype branch.** This fork keeps upstream's `main` branch and adds
++> a native Metal renderer for Apple Silicon on the default `metal-prototype` branch.
++> See the [Metal macOS distribution](https://github.com/totalfractal/serious-sam-classic-metal-macos)
++> for the installer, patch, screenshots and current limitations.
++
+ # Serious Sam Classic: Vulkan
+ [![Build status](https://github.com/tx00100xt/SeriousSamClassic-VK/actions/workflows/cibuild.yml/badge.svg)](https://github.com/tx00100xt//SeriousSamClassic-VK/actions/)
+ [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 diff --git a/SamTFE/Scripts/Menu/SPOptions.cfg b/SamTFE/Scripts/Menu/SPOptions.cfg
+index 57b5b47..4f904f4 100644
 --- a/SamTFE/Scripts/Menu/SPOptions.cfg
 +++ b/SamTFE/Scripts/Menu/SPOptions.cfg
 @@ -1,9 +1,26 @@
@@ -30,9 +44,10 @@ diff --git a/SamTFE/Scripts/Menu/SPOptions.cfg b/SamTFE/Scripts/Menu/SPOptions.c
  String: TTRS No
  Value:  0
 diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
+index 6c52663..8337890 100644
 --- a/SamTFE/Sources/CMakeLists.txt
 +++ b/SamTFE/Sources/CMakeLists.txt
-@@ -12,6 +12,16 @@
+@@ -12,6 +12,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
  option(USE_SYSTEM_SDL2 "Use systems sdl2 development files" On)
  option(USE_SYSTEM_ZLIB "Use systems zlib development files" On)
  option(USE_SYSTEM_VULKAN "Use systems vulkan development files" On)
@@ -49,7 +64,7 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
  option(USE_CCACHE "Set to ON to use ccache if present in the system" ${USE_CCACHE})
  option(USE_SYSTEM_INSTALL "Install to systems directories" Off)
  
-@@ -196,10 +206,10 @@
+@@ -196,10 +206,10 @@ endif()
  if(APPLE)
      set(MACOSX TRUE)
      if(CMAKE_GENERATOR STREQUAL "Unix Makefiles")
@@ -62,7 +77,7 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
        message(STATUS "Using cmake generator 'Ninja'")
      else()
          message(FATAL_ERROR "Unknown cmake generator")
-@@ -417,7 +427,10 @@
+@@ -417,7 +427,10 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
  		add_compile_options(-fsigned-char)
  	endif()
      if(NOT PYRA AND NOT PANDORA AND ${CMAKE_HOST_SYSTEM_PROCESSOR} MATCHES "arm*")
@@ -74,7 +89,7 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
              add_compile_options(-march=armv8-a+crc)
  		    add_compile_options(-mfpu=neon-fp-armv8)
              if(RPI4) 
-@@ -460,10 +473,6 @@
+@@ -460,10 +473,6 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
              set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_C_FLAGS_MINSIZEREL "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -Os -marm -ffast-math")
@@ -85,7 +100,7 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
          else()
              set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
              set(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
-@@ -480,10 +489,6 @@
+@@ -480,10 +489,6 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
              set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_CXX_FLAGS_MINSIZEREL "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -Os -marm -ffast-math")
@@ -96,7 +111,7 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
          else()
              set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
              set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations") ## RAKE! Does -DNDEBUG=1 and -D_NDEBUG=1 mess with RelWithDebInfo?
-@@ -1478,6 +1483,17 @@
+@@ -1478,6 +1483,17 @@ set(ENGINE_SRCS
  )
  endif()
  
@@ -114,11 +129,10 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
  set(ENGINELIB "Engine${MP}${DEBUGSUFFIX}")
  add_library(${ENGINELIB} SHARED
       ${ENGINE_SRCS}
-@@ -1506,6 +1522,15 @@
-    target_link_libraries(${ENGINELIB} ${ZLIB_LIBRARIES})
+@@ -1507,6 +1523,15 @@ if(MACOSX)
     if(USE_SYSTEM_VULKAN)
       target_link_libraries(${ENGINELIB} Vulkan::Vulkan)
-+   endif()
+    endif()
 +   if(SS_METAL_PROTOTYPE)
 +     find_library(METAL_FRAMEWORK Metal)
 +     find_library(QUARTZCORE_FRAMEWORK QuartzCore)
@@ -127,13 +141,15 @@ diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
 +       message(FATAL_ERROR "Metal frameworks were not found")
 +     endif()
 +     target_link_libraries(${ENGINELIB} ${METAL_FRAMEWORK} ${QUARTZCORE_FRAMEWORK} ${FOUNDATION_FRAMEWORK})
-    endif()
++   endif()
  endif()
  if(PANDORA)
+     target_link_libraries(${ENGINELIB} "rt")
 diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp
+index 9d69ef1..7ac684e 100644
 --- a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp
 +++ b/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp
-@@ -48,7 +48,7 @@
+@@ -48,7 +48,7 @@ BOOL PeekMessage(MSG *msg, void *hwnd, UINT wMsgFilterMin,
                      msg->message = WM_SYSKEYDOWN;
                  // deliberate fall through...
              case SDL_KEYUP:
@@ -142,7 +158,7 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTFE/Sources/Engin
                      msg->unicode = '~';  // !!! FIXME: this is all a hack.
                  #if defined(PLATFORM_PANDORA) || defined(PPLATFORM_PYRA)
                  if(sdlevent.key.keysym.sym == SDLK_RSHIFT) {
-@@ -58,6 +58,7 @@
+@@ -58,6 +58,7 @@ BOOL PeekMessage(MSG *msg, void *hwnd, UINT wMsgFilterMin,
                  } else
                  #endif
                  msg->wParam = sdlevent.key.keysym.sym;
@@ -151,9 +167,10 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTFE/Sources/Engin
  
              case SDL_TEXTINPUT:
 diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.h b/SamTFE/Sources/Engine/Base/SDL/SDLEvents.h
+index cdc7a81..6c7df22 100644
 --- a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.h
 +++ b/SamTFE/Sources/Engine/Base/SDL/SDLEvents.h
-@@ -15,6 +15,7 @@
+@@ -15,6 +15,7 @@ typedef struct SSAM_SDL_MSG {
    WPARAM wParam; 
    LPARAM lParam; 
    Uint16 unicode;
@@ -162,9 +179,10 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLEvents.h b/SamTFE/Sources/Engine/
  
  #define PM_REMOVE         37337   // super l33t.  :)
 diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp
+index d8bba52..804024a 100644
 --- a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp
 +++ b/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp
-@@ -58,7 +58,7 @@
+@@ -58,7 +58,7 @@ extern INDEX inp_ctJoysticksAllowed;
  
  NOTE: Two different types of key codes are used here:
    1) kid - engine internal type - defined in KeyNames.h
@@ -173,7 +191,7 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine
  
  */
  
-@@ -70,149 +70,149 @@
+@@ -70,149 +70,149 @@ NOTE: Two different types of key codes are used here:
  // basic key conversion table
  struct KeyConversion {
    INDEX kc_iKID;
@@ -452,19 +470,18 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine
  
  };
  
-@@ -233,12 +233,13 @@
+@@ -233,12 +233,13 @@ static void MakeConversionTables(void)
      const KeyConversion &kc = _akcKeys[iKey];
  
      // get codes
 -    const INDEX iKID  = kc.kc_iKID;
 -    //INDEX iScan = kc.kc_iScanCode;
 -    const SDL_Keycode iVirt = kc.kc_iVirtKey;
--
--    if (iVirt>=0) {
--      _aiScancodeToKid[SDL_GetScancodeFromKey(iVirt)] = iKID;
 +    const INDEX iKID = kc.kc_iKID;
 +    const SDL_Scancode iScan = kc.kc_iScanCode;
-+
+ 
+-    if (iVirt>=0) {
+-      _aiScancodeToKid[SDL_GetScancodeFromKey(iVirt)] = iKID;
 +    // Scancodes identify physical keys, independently of the active layout.
 +    if (iScan != SDL_SCANCODE_UNKNOWN) {
 +      ASSERT(_aiScancodeToKid[iScan] == -1);
@@ -472,7 +489,7 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine
      }
    }
  
-@@ -267,7 +268,7 @@
+@@ -267,7 +268,7 @@ static void SetKeyFromEvent(const SDL_Event *event, const BOOL bDown)
    ASSERT((event->type == SDL_KEYUP) || (event->type == SDL_KEYDOWN));
  
    if ( (event->key.keysym.mod & KMOD_CTRL) &&
@@ -481,7 +498,7 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine
         (event->type == SDL_KEYDOWN) &&
         (inp_bSDLPermitCtrlG) )
    {
-@@ -725,32 +726,15 @@
+@@ -725,32 +726,15 @@ void CInput::GetInput(BOOL bPreScan)
      // clear button's buffer
      memset( inp_ubButtonsBuffer, 0, sizeof( inp_ubButtonsBuffer));
  
@@ -520,19 +537,20 @@ diff --git a/SamTFE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTFE/Sources/Engine
      }
    }
 diff --git a/SamTFE/Sources/Engine/Graphics/Adapter.cpp b/SamTFE/Sources/Engine/Graphics/Adapter.cpp
+index e803f0a..8ba83ba 100644
 --- a/SamTFE/Sources/Engine/Graphics/Adapter.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Adapter.cpp
-@@ -25,6 +25,9 @@
- 
+@@ -26,6 +26,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/VulkanInclude.h>
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +#include <Engine/Graphics/Metal/MtlMain.h>
- #endif
++#endif
  
  
-@@ -186,6 +189,12 @@
+ // !!! FIXME : rcg11052001 move this somewhere.
+@@ -186,6 +189,12 @@ void CGfxLibrary::InitAPIs(void)
    VkInstanceCreateInfo instanceInfo = {};
    instanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
    instanceInfo.pApplicationInfo = &tempAppInfo;
@@ -545,27 +563,28 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Adapter.cpp b/SamTFE/Sources/Engine/
    VkResult r = vkCreateInstance(&instanceInfo, nullptr, &tempVkInstance);
    if (r != VK_SUCCESS)
    {
-@@ -497,6 +506,11 @@
- 
+@@ -498,6 +507,11 @@ void CGfxLibrary::InitAPIs(void)
  
  #endif // SE1_VULKAN
-+
+ 
 +#ifdef SE1_METAL
 +  CPrintF("GfxLibrary: Metal InitAPIs.\n");
 +  Mtl_EnumerateAdapters();
 +#endif // SE1_METAL
- 
++
  }
  #endif
-@@ -596,4 +610,3 @@
+ 
+@@ -596,4 +610,3 @@ void CDS_ResetMode(void)
    CPrintF(TRANSV("  CDS: mode reset to original desktop settings\n"));
  #endif
  }
 -
 diff --git a/SamTFE/Sources/Engine/Graphics/Benchmark.cpp b/SamTFE/Sources/Engine/Graphics/Benchmark.cpp
+index 6163d80..47e0977 100644
 --- a/SamTFE/Sources/Engine/Graphics/Benchmark.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Benchmark.cpp
-@@ -363,6 +363,9 @@
+@@ -363,6 +363,9 @@ void CGfxLibrary::Benchmark(CViewPort *pvp, CDrawPort *pdp)
  #ifdef SE1_VULKAN
    else if (_pGfx->gl_eCurrentAPI == GAT_VK) strAPI = "Vulkan";
  #endif // SE1_VULKAN
@@ -576,9 +595,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Benchmark.cpp b/SamTFE/Sources/Engin
    CPrintF("=====================================\n");
    CPrintF("%s performance testing ...\n", (const char *) strAPI);
 diff --git a/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
+index 997576b..1c9d527 100644
 --- a/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp
-@@ -257,6 +257,22 @@
+@@ -257,6 +257,22 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
      return;
    }
  #endif // SE1_VULKAN
@@ -602,9 +622,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTFE/Sources/Engi
  
  
 diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine/Graphics/DrawPort.cpp
+index 339aab7..e29e4fa 100644
 --- a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/DrawPort.cpp
-@@ -28,6 +28,9 @@
+@@ -28,6 +28,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Graphics/Raster.h>
  #include <Engine/Graphics/GfxProfile.h>
  #include <Engine/Graphics/GfxLibrary.h>
@@ -614,7 +635,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  #include <Engine/Graphics/ImageInfo.h>
  #include <Engine/Graphics/Color.h>
  #include <Engine/Graphics/Texture.h>
-@@ -505,6 +508,12 @@
+@@ -505,6 +508,12 @@ void CDrawPort::DrawPoint( PIX pixI, PIX pixJ, COLOR col, PIX pixRadius/*=1*/) c
      // TODO: Vulkan: draw point 2d
    }
  #endif // SE1_VULKAN
@@ -627,7 +648,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -555,6 +564,12 @@
+@@ -555,6 +564,12 @@ void CDrawPort::DrawPoint3D( FLOAT3D v, COLOR col, FLOAT fRadius/*=1.0f*/) const
      // TODO: Vulkan: draw point 3d
    }
  #endif // SE1_VULKAN
@@ -640,7 +661,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -588,6 +603,21 @@
+@@ -588,6 +603,21 @@ void CDrawPort::DrawLine( PIX pixI0, PIX pixJ0, PIX pixI1, PIX pixJ1, COLOR col,
      return;
    }
  #endif // SE1_VULKAN
@@ -662,7 +683,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  
    ASSERT( GfxValidApi(eAPI) );
  
-@@ -704,6 +734,12 @@
+@@ -704,6 +734,12 @@ void CDrawPort::DrawLine3D( FLOAT3D v0, FLOAT3D v1, COLOR col) const
      // TODO: Vulkan: set primitive topology back to triangles*/
    }
  #endif // SE1_VULKAN
@@ -675,7 +696,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -739,6 +775,32 @@
+@@ -739,6 +775,32 @@ void CDrawPort::DrawBorder( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, COL
      return;
    }
  #endif // SE1_VULKAN
@@ -708,7 +729,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  
    ASSERT( GfxValidApi(eAPI) );
  
-@@ -820,6 +882,14 @@
+@@ -820,6 +882,14 @@ void CDrawPort::Fill( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, COLOR col
      return;
    }
  #endif // SE1_VULKAN
@@ -723,7 +744,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  
    // if color is tranlucent
    if( ((col&CT_AMASK)>>CT_ASHIFT) != CT_OPAQUE)
-@@ -905,6 +975,9 @@
+@@ -905,6 +975,9 @@ void CDrawPort::Fill( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight,
  #ifdef SE1_VULKAN
      || eAPI == GAT_VK
  #endif // SE1_VULKAN
@@ -733,7 +754,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
      ) {
      // thru OpenGL
      gfxResetArrays();
-@@ -985,6 +1058,16 @@
+@@ -985,6 +1058,16 @@ void CDrawPort::Fill( COLOR col) const
      _pGfx->gl_SvkMain->ClearColor(rgba);
    }
  #endif // SE1_VULKAN
@@ -750,7 +771,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -1028,6 +1111,12 @@
+@@ -1028,6 +1111,12 @@ void CDrawPort::FillZBuffer( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, FL
      _pGfx->gl_SvkMain->ClearDepth(pixI, pixJ, pixWidth, pixHeight, zval);
    }
  #endif // SE1_VULKAN
@@ -763,7 +784,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -1061,6 +1150,12 @@
+@@ -1061,6 +1150,12 @@ void CDrawPort::FillZBuffer( FLOAT zval) const
      _pGfx->gl_SvkMain->ClearDepth(zval);
    }
  #endif // SE1_VULKAN
@@ -776,7 +797,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  }
  
  
-@@ -1162,6 +1257,14 @@
+@@ -1162,6 +1257,14 @@ void CDrawPort::GrabScreen( class CImageInfo &iiGrabbedImage, INDEX iGrabZBuffer
    #endif // !NDEBUG
    }
  #endif // SE1_VULKAN
@@ -792,9 +813,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort.cpp b/SamTFE/Sources/Engine
  
  
 diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
+index a17c46c..f0ca01e 100644
 --- a/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
-@@ -1555,10 +1555,16 @@
+@@ -1555,10 +1555,16 @@ void RSRenderGroup( ScenePolygon *pspoGroup, ULONG ulGroupFlags, ULONG ulTestedF
    ogl_iMaxBurstSize = Clamp( ogl_iMaxBurstSize, (INDEX)0, (INDEX)9999);
    d3d_iMaxBurstSize = Clamp( d3d_iMaxBurstSize, (INDEX)0, (INDEX)9999);
  
@@ -813,7 +835,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTFE/So
  #else
    const INDEX iMaxBurstSize = (eAPI == GAT_OGL) ? ogl_iMaxBurstSize : d3d_iMaxBurstSize;
  #endif // SE1_VULKAN
-@@ -1855,11 +1861,16 @@
+@@ -1855,11 +1861,16 @@ void RenderScene( CDrawPort *pDP, ScenePolygon *pspoFirst, CAnyProjection3D &prP
  #ifdef SE1_D3D
    if( eAPI!=GAT_OGL && eAPI!=GAT_D3D) return;
  #else
@@ -824,19 +846,20 @@ diff --git a/SamTFE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTFE/So
 -#else // SE1_VULKAN
 -  if( eAPI!=GAT_OGL) return;
 +    bKnownAPI = bKnownAPI || (eAPI == GAT_VK);
- #endif
++#endif
 +#ifdef SE1_METAL
 +    bKnownAPI = bKnownAPI || (eAPI == GAT_MTL);
-+#endif
+ #endif
 +    if (!bKnownAPI) return;
 +  }
  #endif
  
    // some cvars cannot be altered in multiplayer mode!
 diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp
+index d58473a..7840161 100644
 --- a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp
-@@ -17,6 +17,9 @@
+@@ -17,6 +17,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include "Engine/StdH.h"
  
  #include <Engine/Graphics/GfxLibrary.h>
@@ -846,7 +869,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
  #include <Engine/Base/Translation.h>
  #include <Engine/Base/ErrorReporting.h>
-@@ -334,6 +337,9 @@
+@@ -334,6 +337,9 @@ static INDEX sys_bHasCVAs = 0;
  static INDEX sys_bUsingOpenGL = 0;
  static INDEX sys_bUsingDirect3D = 0;
  static INDEX sys_bUsingVulkan = 0;
@@ -856,7 +879,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
  /*
   * Low level hook flags
-@@ -534,15 +540,26 @@
+@@ -534,15 +540,26 @@ static void GAPInfo(void)
    ASSERT( GfxValidApi(eAPI) );
  
    // in case of driver hasn't been initialized yet
@@ -890,7 +913,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
      // be brief, be quick
      CPrintF( TRANS("Display driver hasn't been initialized.\n\n"));
      return;
-@@ -557,6 +574,9 @@
+@@ -557,6 +574,9 @@ static void GAPInfo(void)
  #ifdef SE1_VULKAN
    else if (eAPI == GAT_VK) CPrintF("Vulkan\n");
  #endif // SE1_VULKAN
@@ -900,7 +923,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    
    // and number of adapters
    CPrintF( "- Adapters found: %d\n", _pGfx->gl_gaAPI[eAPI].ga_ctAdapters);
-@@ -783,6 +803,12 @@
+@@ -783,6 +803,12 @@ static void GAPInfo(void)
      CPrintF("Using Vulkan API.\n");
    }
  #endif // SE1_VULKAN
@@ -913,7 +936,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  }
  
  
-@@ -801,6 +827,9 @@
+@@ -801,6 +827,9 @@ extern void UpdateGfxSysCVars(void)
    sys_bHasCVAs = 1;
    sys_bUsingOpenGL = 0;
    sys_bUsingVulkan = 0;
@@ -923,7 +946,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    sys_bUsingDirect3D = 0;
    if( _pGfx->gl_iMaxTextureAnisotropy>1) sys_bHasTextureAnisotropy = 1;
    if( _pGfx->gl_fMaxTextureLODBias>0) sys_bHasTextureLODBias = 1;
-@@ -825,6 +854,9 @@
+@@ -825,6 +854,9 @@ extern void UpdateGfxSysCVars(void)
  #ifdef SE1_VULKAN
    if (_pGfx->gl_eCurrentAPI == GAT_VK) sys_bUsingVulkan = 1;
  #endif // SE1_VULKAN
@@ -933,7 +956,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  }
  
     
-@@ -1119,6 +1151,9 @@
+@@ -1119,6 +1151,9 @@ CGfxLibrary::CGfxLibrary(void)
  #ifdef SE1_VULKAN
    gl_SvkMain = nullptr;
  #endif // SE1_VULKAN
@@ -943,7 +966,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
    // reset profiling counters
    gl_ctWorldTriangles    = 0;
-@@ -1389,6 +1424,9 @@
+@@ -1389,6 +1424,9 @@ void CGfxLibrary::Init(void)
    _pShell->DeclareSymbol( "INDEX sys_bUsingOpenGL;",  (void *) &sys_bUsingOpenGL);
    _pShell->DeclareSymbol( "INDEX sys_bUsingDirect3D;", (void *) &sys_bUsingDirect3D);
    _pShell->DeclareSymbol( "INDEX sys_bUsingVulkan;", (void *) &sys_bUsingVulkan);
@@ -953,7 +976,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
    // initialize gfx APIs support
    InitAPIs();
-@@ -1560,6 +1598,20 @@
+@@ -1560,6 +1598,20 @@ BOOL CGfxLibrary::StartDisplayMode( enum GfxAPIType eAPI, INDEX iAdapter, PIX pi
    }
  #endif // SE1_VULKAN
  
@@ -974,7 +997,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    // no driver
    else
    {
-@@ -1615,6 +1667,13 @@
+@@ -1615,6 +1667,13 @@ void CGfxLibrary::StopDisplayMode(void)
      MonitorsOn();
    }
  #endif // SE1_VULKAN
@@ -988,7 +1011,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    else
    { // none
      ASSERT( gl_eCurrentAPI==GAT_NONE);
-@@ -1656,6 +1715,11 @@
+@@ -1656,6 +1715,11 @@ BOOL CGfxLibrary::SetCurrentViewport(CViewPort *pvp)
      return SetCurrentViewport_Vulkan(pvp);
    }
  #endif // SE1_VULKAN
@@ -1000,7 +1023,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    if( gl_eCurrentAPI==GAT_NONE) return TRUE;
    ASSERTALWAYS( "SetCurrenViewport: Wrong API!");
    return FALSE;
-@@ -1666,15 +1730,7 @@
+@@ -1666,15 +1730,7 @@ BOOL CGfxLibrary::SetCurrentViewport(CViewPort *pvp)
  BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
  {
    // check API
@@ -1017,7 +1040,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
    // don't allow locking if drawport is too small
    if( pdpToLock->dp_Width<1 || pdpToLock->dp_Height<1) return FALSE;
-@@ -1726,6 +1782,17 @@
+@@ -1726,6 +1782,17 @@ BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
      SetViewport_Vulkan(pixMinSI, pixMinSJ, pixMaxSI - pixMinSI + 1, pixMaxSJ - pixMinSJ + 1, 0, 1);
    }
  #endif // SE1_VULKAN
@@ -1035,7 +1058,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
    // mark and set default projection
    GFX_ulLastDrawPortID = ulThisDrawPortID;
-@@ -1739,15 +1806,7 @@
+@@ -1739,15 +1806,7 @@ BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
  void CGfxLibrary::UnlockDrawPort( CDrawPort *pdpToUnlock)
  {
    // check API
@@ -1052,7 +1075,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
    // eventually signalize that scene rendering has ended
  }
  
-@@ -1779,12 +1838,16 @@
+@@ -1779,12 +1838,16 @@ void CGfxLibrary::CreateWindowCanvas(void *hWnd, CViewPort **ppvpNew, CDrawPort
  
    width = CLAMP(width, (int32_t)capabilities.minImageExtent.width, (int32_t)capabilities.maxImageExtent.width);
    height = CLAMP(height, (int32_t)capabilities.minImageExtent.height, (int32_t)capabilities.maxImageExtent.height);
@@ -1067,13 +1090,12 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
 +  { // opengl
      SDL_GL_GetDrawableSize((SDL_Window *) hWnd, &width, &height);
 - #ifdef SE1_VULKAN
--  }
+   }
 - #endif // SE1_VULKAN
-+  }
    const PIX pixWidth  = (PIX) width; 
    const PIX pixHeight = (PIX) height;
  #endif
-@@ -1979,15 +2042,7 @@
+@@ -1979,15 +2042,7 @@ static BOOL GenerateGammaTable(void);
  void CGfxLibrary::SwapBuffers(CViewPort *pvp)
  {
    // check API
@@ -1090,11 +1112,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
  
    // safety check
    ASSERT( gl_pvpActive!=NULL);
-@@ -2111,6 +2166,19 @@
-     //if (vk_iFinish == 3) gfxFinish();
+@@ -2112,6 +2167,19 @@ void CGfxLibrary::SwapBuffers(CViewPort *pvp)
    }
  #endif // SE1_VK
-+
+ 
 +  // Metal
 +#ifdef SE1_METAL
 +  else if (gl_eCurrentAPI == GAT_MTL)
@@ -1107,10 +1128,11 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
 +    SwapBuffers_Metal();
 +  }
 +#endif // SE1_METAL
- 
++
  
    // update tessellation level
-@@ -2258,6 +2326,12 @@
+   gl_iTessellationLevel = gap_iTruformLevel;
+@@ -2258,6 +2326,12 @@ BOOL CGfxLibrary::LockRaster( CRaster *praToLock)
        //CPrintF("Vulkan: Lock Raster.\n"); // for test
      }
  #endif // SE1_VULKAN
@@ -1124,9 +1146,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTFE/Sources/Engi
      GFX_bRenderingScene = TRUE;
    } // done
 diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine/Graphics/GfxLibrary.h
+index 3901f6d..01bd82f 100644
 --- a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h
 +++ b/SamTFE/Sources/Engine/Graphics/GfxLibrary.h
-@@ -43,6 +43,9 @@
+@@ -43,6 +43,9 @@ extern CStaticStackArray<INDEX_T>     _aiCommonQuads;
  #ifdef SE1_VULKAN
  class SvkMain;
  #endif // SE1_VULKAN
@@ -1136,7 +1159,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
  
  
  // WARNING: Changing these constants breaks inline asm on GNU systems!
-@@ -76,6 +79,9 @@
+@@ -76,6 +79,9 @@ enum GfxAPIType
    GAT_VK   =  1,     // Vulkan
    //GAT_RT   =  2,     // Vulkan ray tracing
  #endif // SE1_VULKAN
@@ -1146,7 +1169,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
  
    GAT_CURRENT = 9,   // current API
  };
-@@ -86,11 +92,14 @@
+@@ -86,11 +92,14 @@ __forceinline bool GfxValidApi(GfxAPIType eAPI)
  #ifdef SE1_D3D
    return(eAPI==GAT_OGL || eAPI==GAT_D3D || eAPI==GAT_NONE);
  #else
@@ -1155,17 +1178,16 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
 -  return(eAPI==GAT_OGL || eAPI==GAT_VK || eAPI==GAT_NONE);
 -#else
 -  return(eAPI==GAT_OGL || eAPI==GAT_NONE);
--#endif
 +  bValid = bValid || (eAPI==GAT_VK);
 +#endif
 +#ifdef SE1_METAL
 +  bValid = bValid || (eAPI==GAT_MTL);
-+#endif
+ #endif
 +  return bValid;
  #endif
  }
  
-@@ -142,7 +151,7 @@
+@@ -142,7 +151,7 @@ enum VtxType
  class ENGINE_API CGfxLibrary
  {
  public:
@@ -1174,17 +1196,17 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
    CViewPort *gl_pvpActive;   // active viewport
    //HINSTANCE  gl_hiDriver;    // DLL handle
    CDynamicLoader *gl_hiDriver;     // DLL handle
-@@ -156,6 +165,9 @@
- 
+@@ -157,6 +166,9 @@ public:
  #ifdef SE1_VULKAN
    SvkMain *gl_SvkMain;
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +  MtlMain *gl_MtlMain;
- #endif
++#endif
  
  #ifdef SE1_D3D
-@@ -252,6 +264,17 @@
+   // DirectX info
+@@ -252,6 +264,17 @@ private:
    void SwapBuffers_Vulkan();
    void SetViewport_Vulkan(float leftUpperX, float leftUpperY, float width, float height, float minDepth, float maxDepth);
  
@@ -1202,7 +1224,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
  public:
  
    // common
-@@ -311,6 +334,9 @@
+@@ -311,6 +334,9 @@ public:
      if (eAPI == GAT_VK) return (gl_gaAPI[1].ga_ctAdapters > 0);
      //if (eAPI == GAT_RT) return (gl_gaAPI[2].ga_ctAdapters > 0);
  #endif // SE1_VULKAN
@@ -1214,6 +1236,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/GfxLibrary.h b/SamTFE/Sources/Engine
  
 diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_Metal.mm b/SamTFE/Sources/Engine/Graphics/Gfx_Metal.mm
 new file mode 100644
+index 0000000..a63fb08
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Gfx_Metal.mm
 @@ -0,0 +1,292 @@
@@ -1510,9 +1533,10 @@ new file mode 100644
 +
 +#endif // SE1_METAL
 diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_OpenGL.cpp b/SamTFE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
+index adcfbad..c7f8de7 100644
 --- a/SamTFE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
-@@ -364,6 +364,8 @@
+@@ -364,6 +364,8 @@ void CGfxLibrary::InitContext_OGL(void)
  
    // test for clamp to edge
    TestExtension_OGL( GLF_EXT_EDGECLAMP, "GL_EXT_texture_edge_clamp");
@@ -1522,9 +1546,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_OpenGL.cpp b/SamTFE/Sources/Engi
    // test for clip volume hint
    TestExtension_OGL( GLF_EXT_CLIPHINT, "GL_EXT_clip_volume_hint");
 diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
+index 9987ddb..58f84a6 100644
 --- a/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
-@@ -199,11 +199,19 @@
+@@ -199,11 +199,19 @@ BOOL SvkMain::InitDriver_Vulkan()
    }
    // Instance Extensions
    CPrintF("Vulkan: Instance Extensions:\n");
@@ -1544,7 +1569,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTFE/Sources/Engi
    }
  
  #if SVK_ENABLE_VALIDATION
-@@ -275,8 +283,15 @@
+@@ -275,8 +283,15 @@ BOOL SvkMain::InitDriver_Vulkan()
  
    if (gl_VkPhysDeviceExtensions.Count() == 0)
    {
@@ -1561,19 +1586,20 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTFE/Sources/Engi
  
    CPrintF("Vulkan: Try PickPhysicalDevice...\n");
 diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp
+index 8d70c77..92a9c2a 100644
 --- a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp
-@@ -24,6 +24,9 @@
- 
+@@ -25,6 +25,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/SvkMain.h>
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +#include <Engine/Graphics/Metal/MtlMain.h>
- #endif
++#endif
  
  //#include <d3dx8math.h>
-@@ -217,6 +220,13 @@
+ //#pragma comment(lib, "d3dx8.lib")
+@@ -217,6 +220,13 @@ extern SvkSamplerFlags MimicTexParams_Vulkan(CTexParams &tpLocal);
  extern void UploadTexture_Vulkan(uint32_t *iTexture, ULONG *pulTexture,
    PIX pixSizeU, PIX pixSizeV, VkFormat eInternalFormat, BOOL bUseSubImage);
  #endif
@@ -1587,7 +1613,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
  // update texture LOD bias
  __extern FLOAT _fCurrentLODBias = 0;  // LOD bias adjuster
-@@ -235,6 +245,14 @@
+@@ -235,6 +245,14 @@ __extern void UpdateLODBias( const FLOAT fLODBias)
      return;
    }
  #endif // SE1_VULKAN
@@ -1602,7 +1628,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
    // only if supported and needed
    if( _fCurrentLODBias==fLODBias && _pGfx->gl_fMaxTextureLODBias==0) return;
-@@ -422,6 +440,14 @@
+@@ -422,6 +440,14 @@ __extern void gfxSetTexture( ULONG &ulTexObject, CTexParams &tpLocal)
      _pGfx->gl_SvkMain->SetTexture(GFX_iActiveTexUnit, ulTexObject, samplerFlags);
    }
  #endif // SE1_VULKAN
@@ -1617,7 +1643,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
    // done
    _pfGfxProfile.StopTimer(CGfxProfile::PTI_SETCURRENTTEXTURE);
-@@ -471,6 +497,13 @@
+@@ -471,6 +497,13 @@ __extern void gfxUploadTexture( ULONG *pulTexture, PIX pixWidth, PIX pixHeight,
      }*/
    }
  #endif // SE1_VULKAN
@@ -1631,7 +1657,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
    _sfStats.StopTimer(CStatForm::STI_GFXAPI);
  }
  
-@@ -531,6 +564,12 @@
+@@ -531,6 +564,12 @@ __extern SLONG gfxGetTextureSize( ULONG ulTexObject, BOOL bHasMipmaps/*=TRUE*/)
      slMipSize = _pGfx->gl_SvkMain->GetTexturePixCount(ulTexObject) * gfxGetTexturePixRatio(ulTexObject);
    }
  #endif // SE1_VULKAN
@@ -1644,7 +1670,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
    // eventually count in all the mipmaps (takes extra 33% of texture size)
    extern INDEX gap_bAllowSingleMipmap;
-@@ -559,6 +598,9 @@
+@@ -559,6 +598,9 @@ __extern INDEX gfxGetTexturePixRatio( ULONG ulTextureObject)
      return 4;
    }
  #endif // SE1_VULKAN
@@ -1654,7 +1680,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
    else return 0;
  }
  
-@@ -580,6 +622,9 @@
+@@ -580,6 +622,9 @@ __extern INDEX gfxGetFormatPixRatio( ULONG ulTextureFormat)
      return 4;
    }
  #endif // SE1_VULKAN
@@ -1664,7 +1690,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
    else return 0;
  }
  
-@@ -706,9 +751,9 @@
+@@ -706,9 +751,9 @@ __extern void gfxFlushElements(void)
  // set truform parameters
  __extern void gfxSetTruform( INDEX iLevel, BOOL bLinearNormals)
  {
@@ -1676,7 +1702,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
  
    // skip if Truform isn't supported
-@@ -763,6 +808,7 @@
+@@ -763,6 +808,7 @@ extern ULONG gfxGetColorMask(void)
  #include "Gfx_wrapper_OpenGL.cpp"
  #include "Gfx_wrapper_Direct3D.cpp"
  #include "Gfx_wrapper_Vulkan.cpp"
@@ -1684,7 +1710,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
  
  
  
-@@ -946,6 +992,57 @@
+@@ -946,6 +992,57 @@ __extern void GFX_SetFunctionPointers( INDEX iAPI)
      gfxSetColorMask         = &svk_SetColorMask;
    }
  #endif // SE1_VULKAN
@@ -1744,6 +1770,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTFE/Sources/Eng
    {
 diff --git a/SamTFE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp b/SamTFE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp
 new file mode 100644
+index 0000000..3ffc78d
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp
 @@ -0,0 +1,460 @@
@@ -2209,6 +2236,7 @@ new file mode 100644
 +#endif // SE1_METAL
 diff --git a/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h
 new file mode 100644
+index 0000000..ba4c1bb
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.h
 @@ -0,0 +1,187 @@
@@ -2401,6 +2429,7 @@ new file mode 100644
 +#endif // SE_INCL_MTLMAIN_H
 diff --git a/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm
 new file mode 100644
+index 0000000..5e59b76
 --- /dev/null
 +++ b/SamTFE/Sources/Engine/Graphics/Metal/MtlMain.mm
 @@ -0,0 +1,1435 @@
@@ -3840,9 +3869,10 @@ new file mode 100644
 +
 +#endif // SE1_METAL
 diff --git a/SamTFE/Sources/Engine/Graphics/Texture.cpp b/SamTFE/Sources/Engine/Graphics/Texture.cpp
+index b4993ad..4a56192 100644
 --- a/SamTFE/Sources/Engine/Graphics/Texture.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/Texture.cpp
-@@ -23,6 +23,9 @@
+@@ -23,6 +23,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Base/Console.h>
  #include <Engine/Math/Functions.h>
  #include <Engine/Graphics/GfxLibrary.h>
@@ -3852,7 +3882,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Texture.cpp b/SamTFE/Sources/Engine/
  #include <Engine/Graphics/ImageInfo.h>
  #include <Engine/Graphics/TextureEffects.h>
  
-@@ -95,6 +98,18 @@
+@@ -95,6 +98,18 @@ extern void DetermineSupportedTextureFormats( GfxAPIType eAPI)
      TS.ts_tfL8      = VK_FORMAT_R8G8B8A8_UNORM;
    }
  #endif // SE1_VULKAN
@@ -3872,9 +3902,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/Texture.cpp b/SamTFE/Sources/Engine/
  
  
 diff --git a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp b/SamTFE/Sources/Engine/Graphics/ViewPort.cpp
+index d327f63..8257845 100644
 --- a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp
 +++ b/SamTFE/Sources/Engine/Graphics/ViewPort.cpp
-@@ -22,6 +22,9 @@
+@@ -22,6 +22,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Graphics/GfxLibrary.h>
  #include <Engine/Base/Statistics_Internal.h>
  
@@ -3884,7 +3915,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp b/SamTFE/Sources/Engine
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/SvkMain.h>
  #include <Engine/Base/Translation.h>
-@@ -308,6 +311,14 @@
+@@ -308,6 +311,14 @@ void CViewPort::OpenCanvas(void)
    // is it required?
    // if (_pGfx->gl_eCurrentAPI == GAT_VK && vp_VkSwapchain != VK_NULL_HANDLE) SetAsRenderTarget_Vulkan(this);
  #endif // SE1_VULKAN
@@ -3899,7 +3930,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp b/SamTFE/Sources/Engine
  #endif
  }
  
-@@ -328,6 +339,12 @@
+@@ -328,6 +339,12 @@ void CViewPort::CloseCanvas( BOOL bRelease/*=FALSE*/)
      _pGfx->gl_SvkMain->DestroySwapchain();
    }
  #endif // SE1_VULKAN
@@ -3912,7 +3943,7 @@ diff --git a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp b/SamTFE/Sources/Engine
  
  
    // destroy window
-@@ -408,6 +425,12 @@
+@@ -408,6 +425,12 @@ void CViewPort::Resize(void)
      CPrintF("Vulkan: ReCreate Swapchain Done.\nVulkan: === Ready to Render ===\n");
    }
  #endif // SE1_VULKAN
@@ -3926,9 +3957,10 @@ diff --git a/SamTFE/Sources/Engine/Graphics/ViewPort.cpp b/SamTFE/Sources/Engine
  
  
 diff --git a/SamTFE/Sources/Engine/Rendering/Render.cpp b/SamTFE/Sources/Engine/Rendering/Render.cpp
+index ef51877..f092859 100644
 --- a/SamTFE/Sources/Engine/Rendering/Render.cpp
 +++ b/SamTFE/Sources/Engine/Rendering/Render.cpp
-@@ -732,8 +732,15 @@
+@@ -732,8 +732,15 @@ void CRenderer::Render(void)
    if( !re_bRenderingShadows && re_iIndex==0) {
      // OpenGL allows us to check z-buffer from previous frame - cool deal!
      // Direct3D is, of course, totally different story. :(
@@ -3946,9 +3978,10 @@ diff --git a/SamTFE/Sources/Engine/Rendering/Render.cpp b/SamTFE/Sources/Engine/
      if( _pGfx->gl_eCurrentAPI==GAT_OGL || d3d_bAlternateDepthReads) {
  #endif // SE1_VULKAN
 diff --git a/SamTFE/Sources/Engine/World/WorldCollisionGrid.cpp b/SamTFE/Sources/Engine/World/WorldCollisionGrid.cpp
+index 6261ab8..08de1c4 100644
 --- a/SamTFE/Sources/Engine/World/WorldCollisionGrid.cpp
 +++ b/SamTFE/Sources/Engine/World/WorldCollisionGrid.cpp
-@@ -57,6 +57,13 @@
+@@ -57,6 +57,13 @@ static inline void BoxToGrid(
    iMinZ = (Isinf(fMinZ))?INDEX(GRID_MIN):Clamp(INDEX(floor(fMinZ/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
    iMaxX = (Isinf(fMaxX))?INDEX(GRID_MIN):Clamp(INDEX(ceil(fMaxX/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
    iMaxZ = (Isinf(fMaxZ))?INDEX(GRID_MIN):Clamp(INDEX(ceil(fMaxZ/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
@@ -3963,9 +3996,10 @@ diff --git a/SamTFE/Sources/Engine/World/WorldCollisionGrid.cpp b/SamTFE/Sources
    iMinX = INDEX(floor(fMinX/GRID_CELLSIZE));
    iMinZ = INDEX(floor(fMinZ/GRID_CELLSIZE));
 diff --git a/SamTFE/Sources/GameMP/Game.cpp b/SamTFE/Sources/GameMP/Game.cpp
+index 025a6e9..2d86043 100644
 --- a/SamTFE/Sources/GameMP/Game.cpp
 +++ b/SamTFE/Sources/GameMP/Game.cpp
-@@ -3062,6 +3062,14 @@
+@@ -3062,6 +3062,14 @@ CTFileName CGame::GetQuickSaveName(BOOL bSave)
  
  void CGame::GameMainLoop(void)
  {
@@ -3981,9 +4015,10 @@ diff --git a/SamTFE/Sources/GameMP/Game.cpp b/SamTFE/Sources/GameMP/Game.cpp
      if (gam_bQuickSave==2) {
        _tvMenuQuickSave = _pTimer->GetHighPrecisionTimer();
 diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSam/MainWindow.cpp
+index 6797075..a6fbb3a 100644
 --- a/SamTFE/Sources/SeriousSam/MainWindow.cpp
 +++ b/SamTFE/Sources/SeriousSam/MainWindow.cpp
-@@ -15,6 +15,9 @@
+@@ -15,6 +15,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  
  #include "SeriousSam/StdH.h"
  #include "MainWindow.h"
@@ -3993,7 +4028,7 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
  #include "resource.h"
  
  // !!! FIXME : Make a clean abstraction, remove these #ifdefs.
-@@ -23,7 +26,7 @@
+@@ -23,7 +26,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #endif
  
  BOOL _bWindowChanging = FALSE;    // ignores window messages while this is set
@@ -4002,7 +4037,7 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
  #ifdef PLATFORM_UNIX
  SDL_Window * _hwndMain = NULL;
  #else
-@@ -198,6 +201,11 @@
+@@ -198,6 +201,11 @@ void CloseMainWindow(void)
      #ifdef PLATFORM_WIN32
      DestroyWindow(_hwndMain);
      #else
@@ -4014,7 +4049,7 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
      SDL_DestroyWindow((SDL_Window *) _hwndMain);
      #endif
      _hwndMain = NULL;
-@@ -282,23 +290,21 @@
+@@ -282,23 +290,21 @@ void OpenMainWindowNormal( PIX pixSizeI, PIX pixSizeJ)
  
  #else
    unsigned int _uFlags = SDL_WINDOW_OPENGL;
@@ -4032,11 +4067,10 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
 -    }
 -  } else {
 -    _hwndMain = SDL_CreateWindow((const char*) strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, _uFlags);
--  }
++    CPrintF("SDL: CreateWindow with flag (SDL_WINDOW_VULKAN).\n");
+   }
 -#else
 -_uFlags = SDL_WINDOW_OPENGL;
-+    CPrintF("SDL: CreateWindow with flag (SDL_WINDOW_VULKAN).\n");
-+  }
 +#endif
 +#ifdef SE1_METAL
 +  if (sam_iGfxAPI == (INDEX)GAT_MTL) {
@@ -4049,7 +4083,7 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
    if( _hwndMain==NULL) FatalError(TRANS("Cannot open main window!"));
    SE_UpdateWindowHandle( _hwndMain);
    _pixLastSizeI = pixSizeI;
-@@ -335,18 +341,17 @@
+@@ -335,18 +341,17 @@ void OpenMainWindowFullScreen( PIX pixSizeI, PIX pixSizeJ)
  
  #else
    SDL_snprintf( achWindowTitle, sizeof (achWindowTitle), TRANSV("Serious Sam (FullScreen %dx%d)"), pixSizeI, pixSizeJ);
@@ -4062,10 +4096,6 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
 -    }
 -  } else {
 -    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
--  }
--#else
--    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
--#endif // SE1_VULKAN
 +  if (sam_iGfxAPI == (INDEX)GAT_VK) _uFlags = SDL_WINDOW_VULKAN;
 +#endif
 +#ifdef SE1_METAL
@@ -4074,14 +4104,18 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.cpp b/SamTFE/Sources/SeriousSa
 +  _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, _uFlags | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
 +  if( _hwndMain!=NULL) {
 +    CPrintF("SDL: CreateWindow with flag (0x%x) Done.\n", _uFlags);
-+  }
+   }
+-#else
+-    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
+-#endif // SE1_VULKAN
    if( _hwndMain==NULL) FatalError(TRANS("Cannot open main window!"));
    SE_UpdateWindowHandle( _hwndMain);
    _pixLastSizeI = pixSizeI;
 diff --git a/SamTFE/Sources/SeriousSam/MainWindow.h b/SamTFE/Sources/SeriousSam/MainWindow.h
+index 78c58fc..93ebb54 100644
 --- a/SamTFE/Sources/SeriousSam/MainWindow.h
 +++ b/SamTFE/Sources/SeriousSam/MainWindow.h
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ extern BOOL _bWindowChanging;    // ignores window messages while this is set
  
  #ifdef PLATFORM_UNIX
  extern __attribute__ ((visibility("default"))) CTString strWindow1251ToUtf8(CTString from);
@@ -4091,9 +4125,10 @@ diff --git a/SamTFE/Sources/SeriousSam/MainWindow.h b/SamTFE/Sources/SeriousSam/
  #else
  extern HWND _hwndMain;
 diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu.cpp
+index 55d55aa..1d9a42f 100644
 --- a/SamTFE/Sources/SeriousSam/Menu.cpp
 +++ b/SamTFE/Sources/SeriousSam/Menu.cpp
-@@ -496,6 +496,7 @@
+@@ -496,6 +496,7 @@ CMGButton mgPlayerProfileOptions;
  CMGButton mgNetworkOptions;
  CMGButton mgCustomOptions;
  CMGButton mgAddonOptions;
@@ -4101,7 +4136,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  
  // -------- Video options menu
  CVideoOptionsMenu gmVideoOptionsMenu;
-@@ -506,6 +507,9 @@
+@@ -506,6 +507,9 @@ CTString astrDisplayAPIRadioTexts[] = {
  #ifdef SE1_VULKAN // SE1_VULKAN
    RADIOTRANS("Vulkan"),
  #endif // SE1_VULKAN
@@ -4111,7 +4146,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  #ifdef SE1_D3D
    RADIOTRANS( "Direct3D"),
  #endif 
-@@ -1968,6 +1972,14 @@
+@@ -1968,6 +1972,14 @@ void StartSinglePlayerGameOptions(void)
    gmVarMenu.gm_pgmParentMenu = &gmSinglePlayerMenu;
  }
  
@@ -4126,10 +4161,11 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  
  void StartGameOptionsFromNetwork(void)
  {
-@@ -2059,31 +2071,50 @@
+@@ -2059,31 +2071,50 @@ static void SizeToResolution(PIX pixSizeI, PIX pixSizeJ, PIX aspSizeI, PIX aspSi
  }
  
  
+-static INDEX APIToSwitch(enum GfxAPIType gat)
 +// Ordered list of graphics APIs really available in this build.  The old code
 +// assumed that the radio button index is equal to the GfxAPIType value; that
 +// breaks once an optional API (Vulkan) is compiled out while Metal is present.
@@ -4138,17 +4174,25 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
 +static CTString _astrDisplayAPITexts[4];
 +
 +static void BuildDisplayAPIList(void)
-+{
+ {
+-  switch(gat) {
+-  case GAT_OGL: return 0;
+-#ifdef SE1_D3D
+-  case GAT_D3D: return 1;
+-#endif // SE1_D3D
 +  _ctDisplayAPIOrder = 0;
 +  _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_OGL;
 +  _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("OpenGL");
 +  _ctDisplayAPIOrder++;
-+#ifdef SE1_VULKAN
+ #ifdef SE1_VULKAN
+-  case GAT_VK: return GAT_VK;
+-#endif // SE1_VULKAN
+-  default: ASSERT(FALSE); return 0;
 +  if (_pGfx->HasAPI(GAT_VK)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_VK;
 +    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Vulkan");
 +    _ctDisplayAPIOrder++;
-+  }
+   }
 +#endif
 +#ifdef SE1_METAL
 +  if (_pGfx->HasAPI(GAT_MTL)) {
@@ -4159,27 +4203,10 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
 +#endif
 +  mgDisplayAPITrigger.mg_astrTexts = _astrDisplayAPITexts;
 +  mgDisplayAPITrigger.mg_ctTexts = _ctDisplayAPIOrder;
-+}
-+
- static INDEX APIToSwitch(enum GfxAPIType gat)
- {
--  switch(gat) {
--  case GAT_OGL: return 0;
--#ifdef SE1_D3D
--  case GAT_D3D: return 1;
--#endif // SE1_D3D
--#ifdef SE1_VULKAN
--  case GAT_VK: return GAT_VK;
--#endif // SE1_VULKAN
--  default: ASSERT(FALSE); return 0;
--  }
-+  for (INDEX i = 0; i < _ctDisplayAPIOrder; i++) {
-+    if (_aeDisplayAPIOrder[i] == gat) return i;
-+  }
-+  ASSERT(FALSE);
-+  return 0;
  }
- static enum GfxAPIType SwitchToAPI(INDEX i)
+-static enum GfxAPIType SwitchToAPI(INDEX i)
++
++static INDEX APIToSwitch(enum GfxAPIType gat)
  {
 -  switch(i) {
 -  case 0: return GAT_OGL;
@@ -4190,14 +4217,21 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
 -  case GAT_VK: return GAT_VK;
 -#endif // SE1_VULKAN
 -  default: ASSERT(FALSE); return GAT_OGL;
--  }
++  for (INDEX i = 0; i < _ctDisplayAPIOrder; i++) {
++    if (_aeDisplayAPIOrder[i] == gat) return i;
+   }
++  ASSERT(FALSE);
++  return 0;
++}
++static enum GfxAPIType SwitchToAPI(INDEX i)
++{
 +  if (i >= 0 && i < _ctDisplayAPIOrder) return _aeDisplayAPIOrder[i];
 +  ASSERT(FALSE);
 +  return GAT_OGL;
  }
  
  static INDEX DepthToSwitch(enum DisplayDepth dd)
-@@ -2169,12 +2200,8 @@
+@@ -2169,12 +2200,8 @@ void ApplyVideoOptions(void)
    enum DisplayDepth dd = SwitchToDepth(mgBitsPerPixelTrigger.mg_iSelected);
    const INDEX iAdapter = mgDisplayAdaptersTrigger.mg_iSelected;
  
@@ -4212,7 +4246,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  #endif
  
    // setup preferences
-@@ -5016,7 +5043,7 @@
+@@ -5016,7 +5043,7 @@ void COptionsMenu::Initialize_t(void)
  
    mgVideoOptions.mg_bfsFontSize = BFS_LARGE;
    mgVideoOptions.mg_boxOnScreen = BoxBigRow(0.0f, _fGlobalButtonAdjuster);
@@ -4221,7 +4255,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
    mgVideoOptions.mg_pmgDown = &mgAudioOptions;
    mgVideoOptions.mg_strText = TRANS("VIDEO OPTIONS");
    mgVideoOptions.mg_strTip = TRANS("set video mode and driver");
-@@ -5062,11 +5089,20 @@
+@@ -5062,11 +5089,20 @@ void COptionsMenu::Initialize_t(void)
    mgAddonOptions.mg_bfsFontSize = BFS_LARGE;
    mgAddonOptions.mg_boxOnScreen = BoxBigRow(5, _fGlobalButtonAdjuster);
    mgAddonOptions.mg_pmgUp = &mgCustomOptions;
@@ -4243,7 +4277,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  }
  
  
-@@ -5205,12 +5241,10 @@
+@@ -5205,12 +5241,10 @@ static void UpdateVideoOptionsButtons(INDEX iSelected)
    const BOOL bD3DEnabled = _pGfx->HasAPI(GAT_D3D);
    ASSERT( bOGLEnabled || bD3DEnabled); 
  #else //
@@ -4259,7 +4293,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  #endif // SE1_D3D
    CDisplayAdapter &da = _pGfx->gl_gaAPI[SwitchToAPI(mgDisplayAPITrigger.mg_iSelected)]
                                  .ga_adaAdapter[mgDisplayAdaptersTrigger.mg_iSelected];
-@@ -5226,11 +5260,11 @@
+@@ -5226,11 +5260,11 @@ static void UpdateVideoOptionsButtons(INDEX iSelected)
  #ifdef SE1_D3D
    mgDisplayAPITrigger.mg_bEnabled = bOGLEnabled && bD3DEnabled;
  #else
@@ -4274,7 +4308,7 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
  #endif
    mgDisplayAdaptersTrigger.mg_bEnabled = _ctAdapters>1;
    mgVideoOptionsApply.mg_bEnabled = _bVideoOptionsChanged;
-@@ -5314,6 +5348,9 @@
+@@ -5314,6 +5348,9 @@ static void InitVideoOptionsButtons(void)
    mgRenderOnParentWindow.mg_iSelected = _pShell->GetINDEX("gfx_bRenderOnParentWindow");
  #endif
  
@@ -4285,9 +4319,10 @@ diff --git a/SamTFE/Sources/SeriousSam/Menu.cpp b/SamTFE/Sources/SeriousSam/Menu
    mgDisplayAdaptersTrigger.mg_iSelected = sam_iDisplayAdapter;
    mgBitsPerPixelTrigger.mg_iSelected = DepthToSwitch((enum DisplayDepth)(INDEX)sam_iDisplayDepth);
 diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSam/SeriousSam.cpp
+index 9437bc4..5c56ee6 100644
 --- a/SamTFE/Sources/SeriousSam/SeriousSam.cpp
 +++ b/SamTFE/Sources/SeriousSam/SeriousSam.cpp
-@@ -968,6 +968,9 @@
+@@ -968,6 +968,9 @@ void PrintDisplayModeInfo(void)
  #ifdef SE1_VULKAN
    else if (_pGfx->gl_eCurrentAPI == GAT_VK) strRes += " (Vulkan)";
  #endif // SE1_VULKAN
@@ -4297,7 +4332,7 @@ diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSa
  
  
    CTString strDescr;
-@@ -1453,7 +1456,7 @@
+@@ -1453,7 +1456,7 @@ int SubMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int
              // !!! FIXME: rcg11162001 This sucks.
              // FIXME: DG: we could use SDL_SCANCODE_GRAVE ?
          #ifdef PLATFORM_UNIX
@@ -4306,7 +4341,7 @@ diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSa
          #else
          (MapVirtualKey(msg.wParam, 0)==41 // scan code for '~'
          #endif
-@@ -1512,7 +1515,7 @@
+@@ -1512,7 +1515,7 @@ int SubMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int
            (msg.wParam==VK_F1 ||
              // !!! FIXME: ugly.
              #ifdef PLATFORM_UNIX
@@ -4315,7 +4350,7 @@ diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSa
              #else
                MapVirtualKey(msg.wParam, 0)==41 // scan code for '~'
              #endif
-@@ -1841,6 +1844,12 @@
+@@ -1841,6 +1844,12 @@ BOOL TryToSetDisplayMode( enum GfxAPIType eGfxAPI, INDEX iAdapter, PIX pixSizeI,
        OpenMainWindowFullScreen(pixSizeI, pixSizeJ);
      }
    #endif // SE1_VULKAN
@@ -4328,7 +4363,7 @@ diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSa
  
      bSuccess = _pGfx->SetDisplayMode( eGfxAPI, iAdapter, pixSizeI, pixSizeJ, eColorDepth);
      if( bSuccess && eGfxAPI==GAT_OGL) OpenMainWindowFullScreen( pixSizeI, pixSizeJ);
-@@ -1851,6 +1860,9 @@
+@@ -1851,6 +1860,9 @@ BOOL TryToSetDisplayMode( enum GfxAPIType eGfxAPI, INDEX iAdapter, PIX pixSizeI,
  #ifdef SE1_VULKAN
      if (eGfxAPI == GAT_VK) OpenMainWindowNormal(pixSizeI, pixSizeJ);
  #endif // SE1_VULKAN
@@ -4339,9 +4374,10 @@ diff --git a/SamTFE/Sources/SeriousSam/SeriousSam.cpp b/SamTFE/Sources/SeriousSa
      if( bSuccess && eGfxAPI==GAT_OGL) OpenMainWindowNormal( pixSizeI, pixSizeJ);
  #ifdef SE1_D3D
 diff --git a/SamTSE/Scripts/Menu/GameOptions.cfg b/SamTSE/Scripts/Menu/GameOptions.cfg
+index 188489a..15c15a2 100644
 --- a/SamTSE/Scripts/Menu/GameOptions.cfg
 +++ b/SamTSE/Scripts/Menu/GameOptions.cfg
-@@ -257,6 +257,22 @@
+@@ -257,6 +257,22 @@ Gadget:
  Type:   Separator
  
  
@@ -4365,6 +4401,7 @@ diff --git a/SamTSE/Scripts/Menu/GameOptions.cfg b/SamTSE/Scripts/Menu/GameOptio
  Gadget: TTRS Gibs
  Type:   Toggle
 diff --git a/SamTSE/Scripts/Menu/SPOptions.cfg b/SamTSE/Scripts/Menu/SPOptions.cfg
+index 57b5b47..4f904f4 100644
 --- a/SamTSE/Scripts/Menu/SPOptions.cfg
 +++ b/SamTSE/Scripts/Menu/SPOptions.cfg
 @@ -1,9 +1,26 @@
@@ -4396,9 +4433,10 @@ diff --git a/SamTSE/Scripts/Menu/SPOptions.cfg b/SamTSE/Scripts/Menu/SPOptions.c
  String: TTRS No
  Value:  0
 diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
+index 6f10e48..4c01dd4 100644
 --- a/SamTSE/Sources/CMakeLists.txt
 +++ b/SamTSE/Sources/CMakeLists.txt
-@@ -12,6 +12,16 @@
+@@ -12,6 +12,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
  option(USE_SYSTEM_SDL2 "Use systems sdl2 development files" On)
  option(USE_SYSTEM_ZLIB "Use systems zlib development files" On)
  option(USE_SYSTEM_VULKAN "Use systems vulkan development files" On)
@@ -4415,7 +4453,7 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
  option(USE_CCACHE "Set to ON to use ccache if present in the system" ${USE_CCACHE})
  option(USE_SYSTEM_INSTALL "Install to systems directories" Off)
  
-@@ -196,10 +206,10 @@
+@@ -196,10 +206,10 @@ endif()
  if(APPLE)
      set(MACOSX TRUE)
      if(CMAKE_GENERATOR STREQUAL "Unix Makefiles")
@@ -4428,7 +4466,7 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
        message(STATUS "Using cmake generator 'Ninja'")
      else()
          message(FATAL_ERROR "Unknown cmake generator")
-@@ -417,7 +427,10 @@
+@@ -417,7 +427,10 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
  		add_compile_options(-fsigned-char)
  	endif()
      if(NOT PYRA AND NOT PANDORA AND ${CMAKE_HOST_SYSTEM_PROCESSOR} MATCHES "arm*")
@@ -4440,7 +4478,7 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
              add_compile_options(-march=armv8-a+crc)
  		    add_compile_options(-mfpu=neon-fp-armv8)
              if(RPI4) 
-@@ -460,10 +473,6 @@
+@@ -460,10 +473,6 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
              set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_C_FLAGS_MINSIZEREL "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -Os -marm -ffast-math")
@@ -4451,7 +4489,7 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
          else()
              set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
              set(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
-@@ -480,10 +489,6 @@
+@@ -480,10 +489,6 @@ if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_
              set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -marm -faligned-new -ffast-math")
              set(CMAKE_CXX_FLAGS_MINSIZEREL "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -Os -marm -ffast-math")
@@ -4462,7 +4500,7 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
          else()
              set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations")
              set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS} -DNDEBUG=1 -D_NDEBUG=1 -g -O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations") ## RAKE! Does -DNDEBUG=1 and -D_NDEBUG=1 mess with RelWithDebInfo?
-@@ -1478,6 +1483,17 @@
+@@ -1478,6 +1483,17 @@ set(ENGINE_SRCS
  )
  endif()
  
@@ -4480,11 +4518,10 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
  set(ENGINELIB "Engine${MP}${DEBUGSUFFIX}")
  add_library(${ENGINELIB} SHARED
       ${ENGINE_SRCS}
-@@ -1506,6 +1522,15 @@
-    target_link_libraries(${ENGINELIB} ${ZLIB_LIBRARIES})
+@@ -1507,6 +1523,15 @@ if(MACOSX)
     if(USE_SYSTEM_VULKAN)
       target_link_libraries(${ENGINELIB} Vulkan::Vulkan)
-+   endif()
+    endif()
 +   if(SS_METAL_PROTOTYPE)
 +     find_library(METAL_FRAMEWORK Metal)
 +     find_library(QUARTZCORE_FRAMEWORK QuartzCore)
@@ -4493,13 +4530,15 @@ diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
 +       message(FATAL_ERROR "Metal frameworks were not found")
 +     endif()
 +     target_link_libraries(${ENGINELIB} ${METAL_FRAMEWORK} ${QUARTZCORE_FRAMEWORK} ${FOUNDATION_FRAMEWORK})
-    endif()
++   endif()
  endif()
  if(PANDORA)
+     target_link_libraries(${ENGINELIB} "rt")
 diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp
+index d9bd2bb..c75180c 100644
 --- a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp
 +++ b/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp
-@@ -61,7 +61,7 @@
+@@ -61,7 +61,7 @@ BOOL PeekMessage(MSG *msg, void *hwnd, UINT wMsgFilterMin,
                      msg->message = WM_SYSKEYDOWN;
                  // deliberate fall through...
              case SDL_KEYUP:
@@ -4508,7 +4547,7 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTSE/Sources/Engin
                      msg->unicode = '~';  // !!! FIXME: this is all a hack.
                  #if defined(PLATFORM_PANDORA) || defined(PPLATFORM_PYRA)
                  if(sdlevent.key.keysym.sym == SDLK_RSHIFT) {
-@@ -71,6 +71,7 @@
+@@ -71,6 +71,7 @@ BOOL PeekMessage(MSG *msg, void *hwnd, UINT wMsgFilterMin,
                  } else
                  #endif
                  msg->wParam = sdlevent.key.keysym.sym;
@@ -4517,9 +4556,10 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.cpp b/SamTSE/Sources/Engin
  
              case SDL_TEXTINPUT:
 diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.h b/SamTSE/Sources/Engine/Base/SDL/SDLEvents.h
+index 297af56..9563556 100644
 --- a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.h
 +++ b/SamTSE/Sources/Engine/Base/SDL/SDLEvents.h
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ typedef struct SSAM_SDL_MSG {
    WPARAM wParam; 
    LPARAM lParam; 
    Uint16 unicode;
@@ -4528,9 +4568,10 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLEvents.h b/SamTSE/Sources/Engine/
  
  #define PM_REMOVE         37337   // super l33t.  :)
 diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp
+index 703786f..ea91402 100644
 --- a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp
 +++ b/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp
-@@ -71,7 +71,7 @@
+@@ -71,7 +71,7 @@ extern INDEX inp_ctJoysticksAllowed;
  
  NOTE: Two different types of key codes are used here:
    1) kid - engine internal type - defined in KeyNames.h
@@ -4539,7 +4580,7 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine
  
  */
  
-@@ -83,149 +83,149 @@
+@@ -83,149 +83,149 @@ NOTE: Two different types of key codes are used here:
  // basic key conversion table
  struct KeyConversion {
    INDEX kc_iKID;
@@ -4818,19 +4859,18 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine
  
  };
  
-@@ -246,12 +246,13 @@
+@@ -246,12 +246,13 @@ static void MakeConversionTables(void)
      const KeyConversion &kc = _akcKeys[iKey];
  
      // get codes
 -    const INDEX iKID  = kc.kc_iKID;
 -    //INDEX iScan = kc.kc_iScanCode;
 -    const SDL_Keycode iVirt = kc.kc_iVirtKey;
--
--    if (iVirt>=0) {
--      _aiScancodeToKid[SDL_GetScancodeFromKey(iVirt)] = iKID;
 +    const INDEX iKID = kc.kc_iKID;
 +    const SDL_Scancode iScan = kc.kc_iScanCode;
-+
+ 
+-    if (iVirt>=0) {
+-      _aiScancodeToKid[SDL_GetScancodeFromKey(iVirt)] = iKID;
 +    // Scancodes identify physical keys, independently of the active layout.
 +    if (iScan != SDL_SCANCODE_UNKNOWN) {
 +      ASSERT(_aiScancodeToKid[iScan] == -1);
@@ -4838,7 +4878,7 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine
      }
    }
  
-@@ -280,7 +281,7 @@
+@@ -280,7 +281,7 @@ static void SetKeyFromEvent(const SDL_Event *event, const BOOL bDown)
    ASSERT((event->type == SDL_KEYUP) || (event->type == SDL_KEYDOWN));
  
    if ( (event->key.keysym.mod & KMOD_CTRL) &&
@@ -4847,7 +4887,7 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine
         (event->type == SDL_KEYDOWN) &&
         (inp_bSDLPermitCtrlG) )
    {
-@@ -738,32 +739,15 @@
+@@ -738,32 +739,15 @@ void CInput::GetInput(BOOL bPreScan)
      // clear button's buffer
      memset( inp_ubButtonsBuffer, 0, sizeof( inp_ubButtonsBuffer));
  
@@ -4886,19 +4926,20 @@ diff --git a/SamTSE/Sources/Engine/Base/SDL/SDLInput.cpp b/SamTSE/Sources/Engine
      }
    }
 diff --git a/SamTSE/Sources/Engine/Graphics/Adapter.cpp b/SamTSE/Sources/Engine/Graphics/Adapter.cpp
+index 2f9b9c0..fbef219 100644
 --- a/SamTSE/Sources/Engine/Graphics/Adapter.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Adapter.cpp
-@@ -25,6 +25,9 @@
- 
+@@ -26,6 +26,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/VulkanInclude.h>
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +#include <Engine/Graphics/Metal/MtlMain.h>
- #endif
++#endif
  
  
-@@ -186,6 +189,12 @@
+ // !!! FIXME : rcg11052001 move this somewhere.
+@@ -186,6 +189,12 @@ void CGfxLibrary::InitAPIs(void)
    VkInstanceCreateInfo instanceInfo = {};
    instanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
    instanceInfo.pApplicationInfo = &tempAppInfo;
@@ -4911,27 +4952,28 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Adapter.cpp b/SamTSE/Sources/Engine/
    VkResult r = vkCreateInstance(&instanceInfo, nullptr, &tempVkInstance);
    if (r != VK_SUCCESS)
    {
-@@ -495,6 +504,11 @@
- 
+@@ -496,6 +505,11 @@ void CGfxLibrary::InitAPIs(void)
  
  #endif // SE1_VULKAN
-+
+ 
 +#ifdef SE1_METAL
 +  CPrintF("GfxLibrary: Metal InitAPIs.\n");
 +  Mtl_EnumerateAdapters();
 +#endif // SE1_METAL
- 
++
  }
  #endif
-@@ -594,4 +608,3 @@
+ 
+@@ -594,4 +608,3 @@ void CDS_ResetMode(void)
    CPrintF(TRANSV("  CDS: mode reset to original desktop settings\n"));
  #endif
  }
 -
 diff --git a/SamTSE/Sources/Engine/Graphics/Benchmark.cpp b/SamTSE/Sources/Engine/Graphics/Benchmark.cpp
+index 6163d80..47e0977 100644
 --- a/SamTSE/Sources/Engine/Graphics/Benchmark.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Benchmark.cpp
-@@ -363,6 +363,9 @@
+@@ -363,6 +363,9 @@ void CGfxLibrary::Benchmark(CViewPort *pvp, CDrawPort *pdp)
  #ifdef SE1_VULKAN
    else if (_pGfx->gl_eCurrentAPI == GAT_VK) strAPI = "Vulkan";
  #endif // SE1_VULKAN
@@ -4942,9 +4984,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Benchmark.cpp b/SamTSE/Sources/Engin
    CPrintF("=====================================\n");
    CPrintF("%s performance testing ...\n", (const char *) strAPI);
 diff --git a/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
+index 997576b..1c9d527 100644
 --- a/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp
-@@ -257,6 +257,22 @@
+@@ -257,6 +257,22 @@ static void UpdateDepthPointsVisibility( const CDrawPort *pdp, const INDEX iMirr
      return;
    }
  #endif // SE1_VULKAN
@@ -4968,9 +5011,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DepthCheck.cpp b/SamTSE/Sources/Engi
  
  
 diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine/Graphics/DrawPort.cpp
+index 339aab7..e29e4fa 100644
 --- a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/DrawPort.cpp
-@@ -28,6 +28,9 @@
+@@ -28,6 +28,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Graphics/Raster.h>
  #include <Engine/Graphics/GfxProfile.h>
  #include <Engine/Graphics/GfxLibrary.h>
@@ -4980,7 +5024,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  #include <Engine/Graphics/ImageInfo.h>
  #include <Engine/Graphics/Color.h>
  #include <Engine/Graphics/Texture.h>
-@@ -505,6 +508,12 @@
+@@ -505,6 +508,12 @@ void CDrawPort::DrawPoint( PIX pixI, PIX pixJ, COLOR col, PIX pixRadius/*=1*/) c
      // TODO: Vulkan: draw point 2d
    }
  #endif // SE1_VULKAN
@@ -4993,7 +5037,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -555,6 +564,12 @@
+@@ -555,6 +564,12 @@ void CDrawPort::DrawPoint3D( FLOAT3D v, COLOR col, FLOAT fRadius/*=1.0f*/) const
      // TODO: Vulkan: draw point 3d
    }
  #endif // SE1_VULKAN
@@ -5006,7 +5050,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -588,6 +603,21 @@
+@@ -588,6 +603,21 @@ void CDrawPort::DrawLine( PIX pixI0, PIX pixJ0, PIX pixI1, PIX pixJ1, COLOR col,
      return;
    }
  #endif // SE1_VULKAN
@@ -5028,7 +5072,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  
    ASSERT( GfxValidApi(eAPI) );
  
-@@ -704,6 +734,12 @@
+@@ -704,6 +734,12 @@ void CDrawPort::DrawLine3D( FLOAT3D v0, FLOAT3D v1, COLOR col) const
      // TODO: Vulkan: set primitive topology back to triangles*/
    }
  #endif // SE1_VULKAN
@@ -5041,7 +5085,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -739,6 +775,32 @@
+@@ -739,6 +775,32 @@ void CDrawPort::DrawBorder( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, COL
      return;
    }
  #endif // SE1_VULKAN
@@ -5074,7 +5118,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  
    ASSERT( GfxValidApi(eAPI) );
  
-@@ -820,6 +882,14 @@
+@@ -820,6 +882,14 @@ void CDrawPort::Fill( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, COLOR col
      return;
    }
  #endif // SE1_VULKAN
@@ -5089,7 +5133,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  
    // if color is tranlucent
    if( ((col&CT_AMASK)>>CT_ASHIFT) != CT_OPAQUE)
-@@ -905,6 +975,9 @@
+@@ -905,6 +975,9 @@ void CDrawPort::Fill( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight,
  #ifdef SE1_VULKAN
      || eAPI == GAT_VK
  #endif // SE1_VULKAN
@@ -5099,7 +5143,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
      ) {
      // thru OpenGL
      gfxResetArrays();
-@@ -985,6 +1058,16 @@
+@@ -985,6 +1058,16 @@ void CDrawPort::Fill( COLOR col) const
      _pGfx->gl_SvkMain->ClearColor(rgba);
    }
  #endif // SE1_VULKAN
@@ -5116,7 +5160,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -1028,6 +1111,12 @@
+@@ -1028,6 +1111,12 @@ void CDrawPort::FillZBuffer( PIX pixI, PIX pixJ, PIX pixWidth, PIX pixHeight, FL
      _pGfx->gl_SvkMain->ClearDepth(pixI, pixJ, pixWidth, pixHeight, zval);
    }
  #endif // SE1_VULKAN
@@ -5129,7 +5173,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -1061,6 +1150,12 @@
+@@ -1061,6 +1150,12 @@ void CDrawPort::FillZBuffer( FLOAT zval) const
      _pGfx->gl_SvkMain->ClearDepth(zval);
    }
  #endif // SE1_VULKAN
@@ -5142,7 +5186,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  }
  
  
-@@ -1162,6 +1257,14 @@
+@@ -1162,6 +1257,14 @@ void CDrawPort::GrabScreen( class CImageInfo &iiGrabbedImage, INDEX iGrabZBuffer
    #endif // !NDEBUG
    }
  #endif // SE1_VULKAN
@@ -5158,9 +5202,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort.cpp b/SamTSE/Sources/Engine
  
  
 diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
+index a17c46c..f0ca01e 100644
 --- a/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp
-@@ -1555,10 +1555,16 @@
+@@ -1555,10 +1555,16 @@ void RSRenderGroup( ScenePolygon *pspoGroup, ULONG ulGroupFlags, ULONG ulTestedF
    ogl_iMaxBurstSize = Clamp( ogl_iMaxBurstSize, (INDEX)0, (INDEX)9999);
    d3d_iMaxBurstSize = Clamp( d3d_iMaxBurstSize, (INDEX)0, (INDEX)9999);
  
@@ -5179,7 +5224,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTSE/So
  #else
    const INDEX iMaxBurstSize = (eAPI == GAT_OGL) ? ogl_iMaxBurstSize : d3d_iMaxBurstSize;
  #endif // SE1_VULKAN
-@@ -1855,11 +1861,16 @@
+@@ -1855,11 +1861,16 @@ void RenderScene( CDrawPort *pDP, ScenePolygon *pspoFirst, CAnyProjection3D &prP
  #ifdef SE1_D3D
    if( eAPI!=GAT_OGL && eAPI!=GAT_D3D) return;
  #else
@@ -5190,19 +5235,20 @@ diff --git a/SamTSE/Sources/Engine/Graphics/DrawPort_RenderScene.cpp b/SamTSE/So
 -#else // SE1_VULKAN
 -  if( eAPI!=GAT_OGL) return;
 +    bKnownAPI = bKnownAPI || (eAPI == GAT_VK);
- #endif
++#endif
 +#ifdef SE1_METAL
 +    bKnownAPI = bKnownAPI || (eAPI == GAT_MTL);
-+#endif
+ #endif
 +    if (!bKnownAPI) return;
 +  }
  #endif
  
    // some cvars cannot be altered in multiplayer mode!
 diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp
+index d58473a..7840161 100644
 --- a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp
-@@ -17,6 +17,9 @@
+@@ -17,6 +17,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include "Engine/StdH.h"
  
  #include <Engine/Graphics/GfxLibrary.h>
@@ -5212,7 +5258,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
  #include <Engine/Base/Translation.h>
  #include <Engine/Base/ErrorReporting.h>
-@@ -334,6 +337,9 @@
+@@ -334,6 +337,9 @@ static INDEX sys_bHasCVAs = 0;
  static INDEX sys_bUsingOpenGL = 0;
  static INDEX sys_bUsingDirect3D = 0;
  static INDEX sys_bUsingVulkan = 0;
@@ -5222,7 +5268,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
  /*
   * Low level hook flags
-@@ -534,15 +540,26 @@
+@@ -534,15 +540,26 @@ static void GAPInfo(void)
    ASSERT( GfxValidApi(eAPI) );
  
    // in case of driver hasn't been initialized yet
@@ -5256,7 +5302,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
      // be brief, be quick
      CPrintF( TRANS("Display driver hasn't been initialized.\n\n"));
      return;
-@@ -557,6 +574,9 @@
+@@ -557,6 +574,9 @@ static void GAPInfo(void)
  #ifdef SE1_VULKAN
    else if (eAPI == GAT_VK) CPrintF("Vulkan\n");
  #endif // SE1_VULKAN
@@ -5266,7 +5312,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    
    // and number of adapters
    CPrintF( "- Adapters found: %d\n", _pGfx->gl_gaAPI[eAPI].ga_ctAdapters);
-@@ -783,6 +803,12 @@
+@@ -783,6 +803,12 @@ static void GAPInfo(void)
      CPrintF("Using Vulkan API.\n");
    }
  #endif // SE1_VULKAN
@@ -5279,7 +5325,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  }
  
  
-@@ -801,6 +827,9 @@
+@@ -801,6 +827,9 @@ extern void UpdateGfxSysCVars(void)
    sys_bHasCVAs = 1;
    sys_bUsingOpenGL = 0;
    sys_bUsingVulkan = 0;
@@ -5289,7 +5335,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    sys_bUsingDirect3D = 0;
    if( _pGfx->gl_iMaxTextureAnisotropy>1) sys_bHasTextureAnisotropy = 1;
    if( _pGfx->gl_fMaxTextureLODBias>0) sys_bHasTextureLODBias = 1;
-@@ -825,6 +854,9 @@
+@@ -825,6 +854,9 @@ extern void UpdateGfxSysCVars(void)
  #ifdef SE1_VULKAN
    if (_pGfx->gl_eCurrentAPI == GAT_VK) sys_bUsingVulkan = 1;
  #endif // SE1_VULKAN
@@ -5299,7 +5345,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  }
  
     
-@@ -1119,6 +1151,9 @@
+@@ -1119,6 +1151,9 @@ CGfxLibrary::CGfxLibrary(void)
  #ifdef SE1_VULKAN
    gl_SvkMain = nullptr;
  #endif // SE1_VULKAN
@@ -5309,7 +5355,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
    // reset profiling counters
    gl_ctWorldTriangles    = 0;
-@@ -1389,6 +1424,9 @@
+@@ -1389,6 +1424,9 @@ void CGfxLibrary::Init(void)
    _pShell->DeclareSymbol( "INDEX sys_bUsingOpenGL;",  (void *) &sys_bUsingOpenGL);
    _pShell->DeclareSymbol( "INDEX sys_bUsingDirect3D;", (void *) &sys_bUsingDirect3D);
    _pShell->DeclareSymbol( "INDEX sys_bUsingVulkan;", (void *) &sys_bUsingVulkan);
@@ -5319,7 +5365,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
    // initialize gfx APIs support
    InitAPIs();
-@@ -1560,6 +1598,20 @@
+@@ -1560,6 +1598,20 @@ BOOL CGfxLibrary::StartDisplayMode( enum GfxAPIType eAPI, INDEX iAdapter, PIX pi
    }
  #endif // SE1_VULKAN
  
@@ -5340,7 +5386,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    // no driver
    else
    {
-@@ -1615,6 +1667,13 @@
+@@ -1615,6 +1667,13 @@ void CGfxLibrary::StopDisplayMode(void)
      MonitorsOn();
    }
  #endif // SE1_VULKAN
@@ -5354,7 +5400,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    else
    { // none
      ASSERT( gl_eCurrentAPI==GAT_NONE);
-@@ -1656,6 +1715,11 @@
+@@ -1656,6 +1715,11 @@ BOOL CGfxLibrary::SetCurrentViewport(CViewPort *pvp)
      return SetCurrentViewport_Vulkan(pvp);
    }
  #endif // SE1_VULKAN
@@ -5366,7 +5412,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    if( gl_eCurrentAPI==GAT_NONE) return TRUE;
    ASSERTALWAYS( "SetCurrenViewport: Wrong API!");
    return FALSE;
-@@ -1666,15 +1730,7 @@
+@@ -1666,15 +1730,7 @@ BOOL CGfxLibrary::SetCurrentViewport(CViewPort *pvp)
  BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
  {
    // check API
@@ -5383,7 +5429,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
    // don't allow locking if drawport is too small
    if( pdpToLock->dp_Width<1 || pdpToLock->dp_Height<1) return FALSE;
-@@ -1726,6 +1782,17 @@
+@@ -1726,6 +1782,17 @@ BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
      SetViewport_Vulkan(pixMinSI, pixMinSJ, pixMaxSI - pixMinSI + 1, pixMaxSJ - pixMinSJ + 1, 0, 1);
    }
  #endif // SE1_VULKAN
@@ -5401,7 +5447,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
    // mark and set default projection
    GFX_ulLastDrawPortID = ulThisDrawPortID;
-@@ -1739,15 +1806,7 @@
+@@ -1739,15 +1806,7 @@ BOOL CGfxLibrary::LockDrawPort( CDrawPort *pdpToLock)
  void CGfxLibrary::UnlockDrawPort( CDrawPort *pdpToUnlock)
  {
    // check API
@@ -5418,7 +5464,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
    // eventually signalize that scene rendering has ended
  }
  
-@@ -1779,12 +1838,16 @@
+@@ -1779,12 +1838,16 @@ void CGfxLibrary::CreateWindowCanvas(void *hWnd, CViewPort **ppvpNew, CDrawPort
  
    width = CLAMP(width, (int32_t)capabilities.minImageExtent.width, (int32_t)capabilities.maxImageExtent.width);
    height = CLAMP(height, (int32_t)capabilities.minImageExtent.height, (int32_t)capabilities.maxImageExtent.height);
@@ -5433,13 +5479,12 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
 +  { // opengl
      SDL_GL_GetDrawableSize((SDL_Window *) hWnd, &width, &height);
 - #ifdef SE1_VULKAN
--  }
+   }
 - #endif // SE1_VULKAN
-+  }
    const PIX pixWidth  = (PIX) width; 
    const PIX pixHeight = (PIX) height;
  #endif
-@@ -1979,15 +2042,7 @@
+@@ -1979,15 +2042,7 @@ static BOOL GenerateGammaTable(void);
  void CGfxLibrary::SwapBuffers(CViewPort *pvp)
  {
    // check API
@@ -5456,11 +5501,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
  
    // safety check
    ASSERT( gl_pvpActive!=NULL);
-@@ -2111,6 +2166,19 @@
-     //if (vk_iFinish == 3) gfxFinish();
+@@ -2112,6 +2167,19 @@ void CGfxLibrary::SwapBuffers(CViewPort *pvp)
    }
  #endif // SE1_VK
-+
+ 
 +  // Metal
 +#ifdef SE1_METAL
 +  else if (gl_eCurrentAPI == GAT_MTL)
@@ -5473,10 +5517,11 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
 +    SwapBuffers_Metal();
 +  }
 +#endif // SE1_METAL
- 
++
  
    // update tessellation level
-@@ -2258,6 +2326,12 @@
+   gl_iTessellationLevel = gap_iTruformLevel;
+@@ -2258,6 +2326,12 @@ BOOL CGfxLibrary::LockRaster( CRaster *praToLock)
        //CPrintF("Vulkan: Lock Raster.\n"); // for test
      }
  #endif // SE1_VULKAN
@@ -5490,9 +5535,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.cpp b/SamTSE/Sources/Engi
      GFX_bRenderingScene = TRUE;
    } // done
 diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine/Graphics/GfxLibrary.h
+index 3901f6d..01bd82f 100644
 --- a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h
 +++ b/SamTSE/Sources/Engine/Graphics/GfxLibrary.h
-@@ -43,6 +43,9 @@
+@@ -43,6 +43,9 @@ extern CStaticStackArray<INDEX_T>     _aiCommonQuads;
  #ifdef SE1_VULKAN
  class SvkMain;
  #endif // SE1_VULKAN
@@ -5502,7 +5548,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
  
  
  // WARNING: Changing these constants breaks inline asm on GNU systems!
-@@ -76,6 +79,9 @@
+@@ -76,6 +79,9 @@ enum GfxAPIType
    GAT_VK   =  1,     // Vulkan
    //GAT_RT   =  2,     // Vulkan ray tracing
  #endif // SE1_VULKAN
@@ -5512,7 +5558,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
  
    GAT_CURRENT = 9,   // current API
  };
-@@ -86,11 +92,14 @@
+@@ -86,11 +92,14 @@ __forceinline bool GfxValidApi(GfxAPIType eAPI)
  #ifdef SE1_D3D
    return(eAPI==GAT_OGL || eAPI==GAT_D3D || eAPI==GAT_NONE);
  #else
@@ -5521,17 +5567,16 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
 -  return(eAPI==GAT_OGL || eAPI==GAT_VK || eAPI==GAT_NONE);
 -#else
 -  return(eAPI==GAT_OGL || eAPI==GAT_NONE);
--#endif
 +  bValid = bValid || (eAPI==GAT_VK);
 +#endif
 +#ifdef SE1_METAL
 +  bValid = bValid || (eAPI==GAT_MTL);
-+#endif
+ #endif
 +  return bValid;
  #endif
  }
  
-@@ -142,7 +151,7 @@
+@@ -142,7 +151,7 @@ enum VtxType
  class ENGINE_API CGfxLibrary
  {
  public:
@@ -5540,17 +5585,17 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
    CViewPort *gl_pvpActive;   // active viewport
    //HINSTANCE  gl_hiDriver;    // DLL handle
    CDynamicLoader *gl_hiDriver;     // DLL handle
-@@ -156,6 +165,9 @@
- 
+@@ -157,6 +166,9 @@ public:
  #ifdef SE1_VULKAN
    SvkMain *gl_SvkMain;
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +  MtlMain *gl_MtlMain;
- #endif
++#endif
  
  #ifdef SE1_D3D
-@@ -252,6 +264,17 @@
+   // DirectX info
+@@ -252,6 +264,17 @@ private:
    void SwapBuffers_Vulkan();
    void SetViewport_Vulkan(float leftUpperX, float leftUpperY, float width, float height, float minDepth, float maxDepth);
  
@@ -5568,7 +5613,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
  public:
  
    // common
-@@ -311,6 +334,9 @@
+@@ -311,6 +334,9 @@ public:
      if (eAPI == GAT_VK) return (gl_gaAPI[1].ga_ctAdapters > 0);
      //if (eAPI == GAT_RT) return (gl_gaAPI[2].ga_ctAdapters > 0);
  #endif // SE1_VULKAN
@@ -5580,6 +5625,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/GfxLibrary.h b/SamTSE/Sources/Engine
  
 diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_Metal.mm b/SamTSE/Sources/Engine/Graphics/Gfx_Metal.mm
 new file mode 100644
+index 0000000..a63fb08
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Gfx_Metal.mm
 @@ -0,0 +1,292 @@
@@ -5876,9 +5922,10 @@ new file mode 100644
 +
 +#endif // SE1_METAL
 diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_OpenGL.cpp b/SamTSE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
+index adcfbad..c7f8de7 100644
 --- a/SamTSE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Gfx_OpenGL.cpp
-@@ -364,6 +364,8 @@
+@@ -364,6 +364,8 @@ void CGfxLibrary::InitContext_OGL(void)
  
    // test for clamp to edge
    TestExtension_OGL( GLF_EXT_EDGECLAMP, "GL_EXT_texture_edge_clamp");
@@ -5888,9 +5935,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_OpenGL.cpp b/SamTSE/Sources/Engi
    // test for clip volume hint
    TestExtension_OGL( GLF_EXT_CLIPHINT, "GL_EXT_clip_volume_hint");
 diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
+index 9987ddb..58f84a6 100644
 --- a/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp
-@@ -199,11 +199,19 @@
+@@ -199,11 +199,19 @@ BOOL SvkMain::InitDriver_Vulkan()
    }
    // Instance Extensions
    CPrintF("Vulkan: Instance Extensions:\n");
@@ -5910,7 +5958,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTSE/Sources/Engi
    }
  
  #if SVK_ENABLE_VALIDATION
-@@ -275,8 +283,15 @@
+@@ -275,8 +283,15 @@ BOOL SvkMain::InitDriver_Vulkan()
  
    if (gl_VkPhysDeviceExtensions.Count() == 0)
    {
@@ -5927,19 +5975,20 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_Vulkan.cpp b/SamTSE/Sources/Engi
  
    CPrintF("Vulkan: Try PickPhysicalDevice...\n");
 diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp
+index 8d70c77..92a9c2a 100644
 --- a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp
-@@ -24,6 +24,9 @@
- 
+@@ -25,6 +25,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/SvkMain.h>
-+#endif
+ #endif
 +#ifdef SE1_METAL
 +#include <Engine/Graphics/Metal/MtlMain.h>
- #endif
++#endif
  
  //#include <d3dx8math.h>
-@@ -217,6 +220,13 @@
+ //#pragma comment(lib, "d3dx8.lib")
+@@ -217,6 +220,13 @@ extern SvkSamplerFlags MimicTexParams_Vulkan(CTexParams &tpLocal);
  extern void UploadTexture_Vulkan(uint32_t *iTexture, ULONG *pulTexture,
    PIX pixSizeU, PIX pixSizeV, VkFormat eInternalFormat, BOOL bUseSubImage);
  #endif
@@ -5953,7 +6002,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
  // update texture LOD bias
  __extern FLOAT _fCurrentLODBias = 0;  // LOD bias adjuster
-@@ -235,6 +245,14 @@
+@@ -235,6 +245,14 @@ __extern void UpdateLODBias( const FLOAT fLODBias)
      return;
    }
  #endif // SE1_VULKAN
@@ -5968,7 +6017,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
    // only if supported and needed
    if( _fCurrentLODBias==fLODBias && _pGfx->gl_fMaxTextureLODBias==0) return;
-@@ -422,6 +440,14 @@
+@@ -422,6 +440,14 @@ __extern void gfxSetTexture( ULONG &ulTexObject, CTexParams &tpLocal)
      _pGfx->gl_SvkMain->SetTexture(GFX_iActiveTexUnit, ulTexObject, samplerFlags);
    }
  #endif // SE1_VULKAN
@@ -5983,7 +6032,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
    // done
    _pfGfxProfile.StopTimer(CGfxProfile::PTI_SETCURRENTTEXTURE);
-@@ -471,6 +497,13 @@
+@@ -471,6 +497,13 @@ __extern void gfxUploadTexture( ULONG *pulTexture, PIX pixWidth, PIX pixHeight,
      }*/
    }
  #endif // SE1_VULKAN
@@ -5997,7 +6046,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
    _sfStats.StopTimer(CStatForm::STI_GFXAPI);
  }
  
-@@ -531,6 +564,12 @@
+@@ -531,6 +564,12 @@ __extern SLONG gfxGetTextureSize( ULONG ulTexObject, BOOL bHasMipmaps/*=TRUE*/)
      slMipSize = _pGfx->gl_SvkMain->GetTexturePixCount(ulTexObject) * gfxGetTexturePixRatio(ulTexObject);
    }
  #endif // SE1_VULKAN
@@ -6010,7 +6059,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
    // eventually count in all the mipmaps (takes extra 33% of texture size)
    extern INDEX gap_bAllowSingleMipmap;
-@@ -559,6 +598,9 @@
+@@ -559,6 +598,9 @@ __extern INDEX gfxGetTexturePixRatio( ULONG ulTextureObject)
      return 4;
    }
  #endif // SE1_VULKAN
@@ -6020,7 +6069,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
    else return 0;
  }
  
-@@ -580,6 +622,9 @@
+@@ -580,6 +622,9 @@ __extern INDEX gfxGetFormatPixRatio( ULONG ulTextureFormat)
      return 4;
    }
  #endif // SE1_VULKAN
@@ -6030,7 +6079,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
    else return 0;
  }
  
-@@ -706,9 +751,9 @@
+@@ -706,9 +751,9 @@ __extern void gfxFlushElements(void)
  // set truform parameters
  __extern void gfxSetTruform( INDEX iLevel, BOOL bLinearNormals)
  {
@@ -6042,7 +6091,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
  
    // skip if Truform isn't supported
-@@ -763,6 +808,7 @@
+@@ -763,6 +808,7 @@ extern ULONG gfxGetColorMask(void)
  #include "Gfx_wrapper_OpenGL.cpp"
  #include "Gfx_wrapper_Direct3D.cpp"
  #include "Gfx_wrapper_Vulkan.cpp"
@@ -6050,7 +6099,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
  
  
  
-@@ -946,6 +992,57 @@
+@@ -946,6 +992,57 @@ __extern void GFX_SetFunctionPointers( INDEX iAPI)
      gfxSetColorMask         = &svk_SetColorMask;
    }
  #endif // SE1_VULKAN
@@ -6110,6 +6159,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper.cpp b/SamTSE/Sources/Eng
    {
 diff --git a/SamTSE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp b/SamTSE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp
 new file mode 100644
+index 0000000..3ffc78d
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Gfx_wrapper_Metal.cpp
 @@ -0,0 +1,460 @@
@@ -6575,6 +6625,7 @@ new file mode 100644
 +#endif // SE1_METAL
 diff --git a/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h
 new file mode 100644
+index 0000000..ba4c1bb
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.h
 @@ -0,0 +1,187 @@
@@ -6767,6 +6818,7 @@ new file mode 100644
 +#endif // SE_INCL_MTLMAIN_H
 diff --git a/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm
 new file mode 100644
+index 0000000..5e59b76
 --- /dev/null
 +++ b/SamTSE/Sources/Engine/Graphics/Metal/MtlMain.mm
 @@ -0,0 +1,1435 @@
@@ -8206,9 +8258,10 @@ new file mode 100644
 +
 +#endif // SE1_METAL
 diff --git a/SamTSE/Sources/Engine/Graphics/Texture.cpp b/SamTSE/Sources/Engine/Graphics/Texture.cpp
+index b4993ad..4a56192 100644
 --- a/SamTSE/Sources/Engine/Graphics/Texture.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/Texture.cpp
-@@ -23,6 +23,9 @@
+@@ -23,6 +23,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Base/Console.h>
  #include <Engine/Math/Functions.h>
  #include <Engine/Graphics/GfxLibrary.h>
@@ -8218,7 +8271,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Texture.cpp b/SamTSE/Sources/Engine/
  #include <Engine/Graphics/ImageInfo.h>
  #include <Engine/Graphics/TextureEffects.h>
  
-@@ -95,6 +98,18 @@
+@@ -95,6 +98,18 @@ extern void DetermineSupportedTextureFormats( GfxAPIType eAPI)
      TS.ts_tfL8      = VK_FORMAT_R8G8B8A8_UNORM;
    }
  #endif // SE1_VULKAN
@@ -8238,9 +8291,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/Texture.cpp b/SamTSE/Sources/Engine/
  
  
 diff --git a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp b/SamTSE/Sources/Engine/Graphics/ViewPort.cpp
+index d327f63..8257845 100644
 --- a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp
 +++ b/SamTSE/Sources/Engine/Graphics/ViewPort.cpp
-@@ -22,6 +22,9 @@
+@@ -22,6 +22,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #include <Engine/Graphics/GfxLibrary.h>
  #include <Engine/Base/Statistics_Internal.h>
  
@@ -8250,7 +8304,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp b/SamTSE/Sources/Engine
  #ifdef SE1_VULKAN
  #include <Engine/Graphics/Vulkan/SvkMain.h>
  #include <Engine/Base/Translation.h>
-@@ -308,6 +311,14 @@
+@@ -308,6 +311,14 @@ void CViewPort::OpenCanvas(void)
    // is it required?
    // if (_pGfx->gl_eCurrentAPI == GAT_VK && vp_VkSwapchain != VK_NULL_HANDLE) SetAsRenderTarget_Vulkan(this);
  #endif // SE1_VULKAN
@@ -8265,7 +8319,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp b/SamTSE/Sources/Engine
  #endif
  }
  
-@@ -328,6 +339,12 @@
+@@ -328,6 +339,12 @@ void CViewPort::CloseCanvas( BOOL bRelease/*=FALSE*/)
      _pGfx->gl_SvkMain->DestroySwapchain();
    }
  #endif // SE1_VULKAN
@@ -8278,7 +8332,7 @@ diff --git a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp b/SamTSE/Sources/Engine
  
  
    // destroy window
-@@ -408,6 +425,12 @@
+@@ -408,6 +425,12 @@ void CViewPort::Resize(void)
      CPrintF("Vulkan: ReCreate Swapchain Done.\nVulkan: === Ready to Render ===\n");
    }
  #endif // SE1_VULKAN
@@ -8292,9 +8346,10 @@ diff --git a/SamTSE/Sources/Engine/Graphics/ViewPort.cpp b/SamTSE/Sources/Engine
  
  
 diff --git a/SamTSE/Sources/Engine/Rendering/Render.cpp b/SamTSE/Sources/Engine/Rendering/Render.cpp
+index ef51877..f092859 100644
 --- a/SamTSE/Sources/Engine/Rendering/Render.cpp
 +++ b/SamTSE/Sources/Engine/Rendering/Render.cpp
-@@ -732,8 +732,15 @@
+@@ -732,8 +732,15 @@ void CRenderer::Render(void)
    if( !re_bRenderingShadows && re_iIndex==0) {
      // OpenGL allows us to check z-buffer from previous frame - cool deal!
      // Direct3D is, of course, totally different story. :(
@@ -8312,9 +8367,10 @@ diff --git a/SamTSE/Sources/Engine/Rendering/Render.cpp b/SamTSE/Sources/Engine/
      if( _pGfx->gl_eCurrentAPI==GAT_OGL || d3d_bAlternateDepthReads) {
  #endif // SE1_VULKAN
 diff --git a/SamTSE/Sources/Engine/World/WorldCollisionGrid.cpp b/SamTSE/Sources/Engine/World/WorldCollisionGrid.cpp
+index 6261ab8..08de1c4 100644
 --- a/SamTSE/Sources/Engine/World/WorldCollisionGrid.cpp
 +++ b/SamTSE/Sources/Engine/World/WorldCollisionGrid.cpp
-@@ -57,6 +57,13 @@
+@@ -57,6 +57,13 @@ static inline void BoxToGrid(
    iMinZ = (Isinf(fMinZ))?INDEX(GRID_MIN):Clamp(INDEX(floor(fMinZ/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
    iMaxX = (Isinf(fMaxX))?INDEX(GRID_MIN):Clamp(INDEX(ceil(fMaxX/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
    iMaxZ = (Isinf(fMaxZ))?INDEX(GRID_MIN):Clamp(INDEX(ceil(fMaxZ/GRID_CELLSIZE)), (INDEX)GRID_MIN, (INDEX)GRID_MAX);
@@ -8329,9 +8385,10 @@ diff --git a/SamTSE/Sources/Engine/World/WorldCollisionGrid.cpp b/SamTSE/Sources
    iMinX = INDEX(floor(fMinX/GRID_CELLSIZE));
    iMinZ = INDEX(floor(fMinZ/GRID_CELLSIZE));
 diff --git a/SamTSE/Sources/GameMP/Game.cpp b/SamTSE/Sources/GameMP/Game.cpp
+index dcdf72f..1e615f7 100644
 --- a/SamTSE/Sources/GameMP/Game.cpp
 +++ b/SamTSE/Sources/GameMP/Game.cpp
-@@ -2819,6 +2819,14 @@
+@@ -2819,6 +2819,14 @@ CTFileName CGame::GetQuickSaveName(BOOL bSave)
  
  void CGame::GameMainLoop(void)
  {
@@ -8347,9 +8404,10 @@ diff --git a/SamTSE/Sources/GameMP/Game.cpp b/SamTSE/Sources/GameMP/Game.cpp
      if (gam_bQuickSave==2) {
        _tvMenuQuickSave = _pTimer->GetHighPrecisionTimer();
 diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSam/MainWindow.cpp
+index 6797075..a6fbb3a 100644
 --- a/SamTSE/Sources/SeriousSam/MainWindow.cpp
 +++ b/SamTSE/Sources/SeriousSam/MainWindow.cpp
-@@ -15,6 +15,9 @@
+@@ -15,6 +15,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  
  #include "SeriousSam/StdH.h"
  #include "MainWindow.h"
@@ -8359,7 +8417,7 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
  #include "resource.h"
  
  // !!! FIXME : Make a clean abstraction, remove these #ifdefs.
-@@ -23,7 +26,7 @@
+@@ -23,7 +26,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  #endif
  
  BOOL _bWindowChanging = FALSE;    // ignores window messages while this is set
@@ -8368,7 +8426,7 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
  #ifdef PLATFORM_UNIX
  SDL_Window * _hwndMain = NULL;
  #else
-@@ -198,6 +201,11 @@
+@@ -198,6 +201,11 @@ void CloseMainWindow(void)
      #ifdef PLATFORM_WIN32
      DestroyWindow(_hwndMain);
      #else
@@ -8380,7 +8438,7 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
      SDL_DestroyWindow((SDL_Window *) _hwndMain);
      #endif
      _hwndMain = NULL;
-@@ -282,23 +290,21 @@
+@@ -282,23 +290,21 @@ void OpenMainWindowNormal( PIX pixSizeI, PIX pixSizeJ)
  
  #else
    unsigned int _uFlags = SDL_WINDOW_OPENGL;
@@ -8398,11 +8456,10 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
 -    }
 -  } else {
 -    _hwndMain = SDL_CreateWindow((const char*) strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, _uFlags);
--  }
++    CPrintF("SDL: CreateWindow with flag (SDL_WINDOW_VULKAN).\n");
+   }
 -#else
 -_uFlags = SDL_WINDOW_OPENGL;
-+    CPrintF("SDL: CreateWindow with flag (SDL_WINDOW_VULKAN).\n");
-+  }
 +#endif
 +#ifdef SE1_METAL
 +  if (sam_iGfxAPI == (INDEX)GAT_MTL) {
@@ -8415,7 +8472,7 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
    if( _hwndMain==NULL) FatalError(TRANS("Cannot open main window!"));
    SE_UpdateWindowHandle( _hwndMain);
    _pixLastSizeI = pixSizeI;
-@@ -335,18 +341,17 @@
+@@ -335,18 +341,17 @@ void OpenMainWindowFullScreen( PIX pixSizeI, PIX pixSizeJ)
  
  #else
    SDL_snprintf( achWindowTitle, sizeof (achWindowTitle), TRANSV("Serious Sam (FullScreen %dx%d)"), pixSizeI, pixSizeJ);
@@ -8428,10 +8485,6 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
 -    }
 -  } else {
 -    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
--  }
--#else
--    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
--#endif // SE1_VULKAN
 +  if (sam_iGfxAPI == (INDEX)GAT_VK) _uFlags = SDL_WINDOW_VULKAN;
 +#endif
 +#ifdef SE1_METAL
@@ -8440,14 +8493,18 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.cpp b/SamTSE/Sources/SeriousSa
 +  _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, _uFlags | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
 +  if( _hwndMain!=NULL) {
 +    CPrintF("SDL: CreateWindow with flag (0x%x) Done.\n", _uFlags);
-+  }
+   }
+-#else
+-    _hwndMain = SDL_CreateWindow((const char*)strWindow1251ToUtf8(achWindowTitle), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, pixSizeI, pixSizeJ, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS);
+-#endif // SE1_VULKAN
    if( _hwndMain==NULL) FatalError(TRANS("Cannot open main window!"));
    SE_UpdateWindowHandle( _hwndMain);
    _pixLastSizeI = pixSizeI;
 diff --git a/SamTSE/Sources/SeriousSam/MainWindow.h b/SamTSE/Sources/SeriousSam/MainWindow.h
+index 78c58fc..93ebb54 100644
 --- a/SamTSE/Sources/SeriousSam/MainWindow.h
 +++ b/SamTSE/Sources/SeriousSam/MainWindow.h
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ extern BOOL _bWindowChanging;    // ignores window messages while this is set
  
  #ifdef PLATFORM_UNIX
  extern __attribute__ ((visibility("default"))) CTString strWindow1251ToUtf8(CTString from);
@@ -8457,9 +8514,10 @@ diff --git a/SamTSE/Sources/SeriousSam/MainWindow.h b/SamTSE/Sources/SeriousSam/
  #else
  extern HWND _hwndMain;
 diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu.cpp
+index 55d55aa..1d9a42f 100644
 --- a/SamTSE/Sources/SeriousSam/Menu.cpp
 +++ b/SamTSE/Sources/SeriousSam/Menu.cpp
-@@ -496,6 +496,7 @@
+@@ -496,6 +496,7 @@ CMGButton mgPlayerProfileOptions;
  CMGButton mgNetworkOptions;
  CMGButton mgCustomOptions;
  CMGButton mgAddonOptions;
@@ -8467,7 +8525,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  
  // -------- Video options menu
  CVideoOptionsMenu gmVideoOptionsMenu;
-@@ -506,6 +507,9 @@
+@@ -506,6 +507,9 @@ CTString astrDisplayAPIRadioTexts[] = {
  #ifdef SE1_VULKAN // SE1_VULKAN
    RADIOTRANS("Vulkan"),
  #endif // SE1_VULKAN
@@ -8477,7 +8535,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  #ifdef SE1_D3D
    RADIOTRANS( "Direct3D"),
  #endif 
-@@ -1968,6 +1972,14 @@
+@@ -1968,6 +1972,14 @@ void StartSinglePlayerGameOptions(void)
    gmVarMenu.gm_pgmParentMenu = &gmSinglePlayerMenu;
  }
  
@@ -8492,10 +8550,11 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  
  void StartGameOptionsFromNetwork(void)
  {
-@@ -2059,31 +2071,50 @@
+@@ -2059,31 +2071,50 @@ static void SizeToResolution(PIX pixSizeI, PIX pixSizeJ, PIX aspSizeI, PIX aspSi
  }
  
  
+-static INDEX APIToSwitch(enum GfxAPIType gat)
 +// Ordered list of graphics APIs really available in this build.  The old code
 +// assumed that the radio button index is equal to the GfxAPIType value; that
 +// breaks once an optional API (Vulkan) is compiled out while Metal is present.
@@ -8504,17 +8563,25 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
 +static CTString _astrDisplayAPITexts[4];
 +
 +static void BuildDisplayAPIList(void)
-+{
+ {
+-  switch(gat) {
+-  case GAT_OGL: return 0;
+-#ifdef SE1_D3D
+-  case GAT_D3D: return 1;
+-#endif // SE1_D3D
 +  _ctDisplayAPIOrder = 0;
 +  _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_OGL;
 +  _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("OpenGL");
 +  _ctDisplayAPIOrder++;
-+#ifdef SE1_VULKAN
+ #ifdef SE1_VULKAN
+-  case GAT_VK: return GAT_VK;
+-#endif // SE1_VULKAN
+-  default: ASSERT(FALSE); return 0;
 +  if (_pGfx->HasAPI(GAT_VK)) {
 +    _aeDisplayAPIOrder[_ctDisplayAPIOrder] = GAT_VK;
 +    _astrDisplayAPITexts[_ctDisplayAPIOrder] = RADIOTRANS("Vulkan");
 +    _ctDisplayAPIOrder++;
-+  }
+   }
 +#endif
 +#ifdef SE1_METAL
 +  if (_pGfx->HasAPI(GAT_MTL)) {
@@ -8525,27 +8592,10 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
 +#endif
 +  mgDisplayAPITrigger.mg_astrTexts = _astrDisplayAPITexts;
 +  mgDisplayAPITrigger.mg_ctTexts = _ctDisplayAPIOrder;
-+}
-+
- static INDEX APIToSwitch(enum GfxAPIType gat)
- {
--  switch(gat) {
--  case GAT_OGL: return 0;
--#ifdef SE1_D3D
--  case GAT_D3D: return 1;
--#endif // SE1_D3D
--#ifdef SE1_VULKAN
--  case GAT_VK: return GAT_VK;
--#endif // SE1_VULKAN
--  default: ASSERT(FALSE); return 0;
--  }
-+  for (INDEX i = 0; i < _ctDisplayAPIOrder; i++) {
-+    if (_aeDisplayAPIOrder[i] == gat) return i;
-+  }
-+  ASSERT(FALSE);
-+  return 0;
  }
- static enum GfxAPIType SwitchToAPI(INDEX i)
+-static enum GfxAPIType SwitchToAPI(INDEX i)
++
++static INDEX APIToSwitch(enum GfxAPIType gat)
  {
 -  switch(i) {
 -  case 0: return GAT_OGL;
@@ -8556,14 +8606,21 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
 -  case GAT_VK: return GAT_VK;
 -#endif // SE1_VULKAN
 -  default: ASSERT(FALSE); return GAT_OGL;
--  }
++  for (INDEX i = 0; i < _ctDisplayAPIOrder; i++) {
++    if (_aeDisplayAPIOrder[i] == gat) return i;
+   }
++  ASSERT(FALSE);
++  return 0;
++}
++static enum GfxAPIType SwitchToAPI(INDEX i)
++{
 +  if (i >= 0 && i < _ctDisplayAPIOrder) return _aeDisplayAPIOrder[i];
 +  ASSERT(FALSE);
 +  return GAT_OGL;
  }
  
  static INDEX DepthToSwitch(enum DisplayDepth dd)
-@@ -2169,12 +2200,8 @@
+@@ -2169,12 +2200,8 @@ void ApplyVideoOptions(void)
    enum DisplayDepth dd = SwitchToDepth(mgBitsPerPixelTrigger.mg_iSelected);
    const INDEX iAdapter = mgDisplayAdaptersTrigger.mg_iSelected;
  
@@ -8578,7 +8635,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  #endif
  
    // setup preferences
-@@ -5016,7 +5043,7 @@
+@@ -5016,7 +5043,7 @@ void COptionsMenu::Initialize_t(void)
  
    mgVideoOptions.mg_bfsFontSize = BFS_LARGE;
    mgVideoOptions.mg_boxOnScreen = BoxBigRow(0.0f, _fGlobalButtonAdjuster);
@@ -8587,7 +8644,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
    mgVideoOptions.mg_pmgDown = &mgAudioOptions;
    mgVideoOptions.mg_strText = TRANS("VIDEO OPTIONS");
    mgVideoOptions.mg_strTip = TRANS("set video mode and driver");
-@@ -5062,11 +5089,20 @@
+@@ -5062,11 +5089,20 @@ void COptionsMenu::Initialize_t(void)
    mgAddonOptions.mg_bfsFontSize = BFS_LARGE;
    mgAddonOptions.mg_boxOnScreen = BoxBigRow(5, _fGlobalButtonAdjuster);
    mgAddonOptions.mg_pmgUp = &mgCustomOptions;
@@ -8609,7 +8666,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  }
  
  
-@@ -5205,12 +5241,10 @@
+@@ -5205,12 +5241,10 @@ static void UpdateVideoOptionsButtons(INDEX iSelected)
    const BOOL bD3DEnabled = _pGfx->HasAPI(GAT_D3D);
    ASSERT( bOGLEnabled || bD3DEnabled); 
  #else //
@@ -8625,7 +8682,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  #endif // SE1_D3D
    CDisplayAdapter &da = _pGfx->gl_gaAPI[SwitchToAPI(mgDisplayAPITrigger.mg_iSelected)]
                                  .ga_adaAdapter[mgDisplayAdaptersTrigger.mg_iSelected];
-@@ -5226,11 +5260,11 @@
+@@ -5226,11 +5260,11 @@ static void UpdateVideoOptionsButtons(INDEX iSelected)
  #ifdef SE1_D3D
    mgDisplayAPITrigger.mg_bEnabled = bOGLEnabled && bD3DEnabled;
  #else
@@ -8640,7 +8697,7 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
  #endif
    mgDisplayAdaptersTrigger.mg_bEnabled = _ctAdapters>1;
    mgVideoOptionsApply.mg_bEnabled = _bVideoOptionsChanged;
-@@ -5314,6 +5348,9 @@
+@@ -5314,6 +5348,9 @@ static void InitVideoOptionsButtons(void)
    mgRenderOnParentWindow.mg_iSelected = _pShell->GetINDEX("gfx_bRenderOnParentWindow");
  #endif
  
@@ -8651,9 +8708,10 @@ diff --git a/SamTSE/Sources/SeriousSam/Menu.cpp b/SamTSE/Sources/SeriousSam/Menu
    mgDisplayAdaptersTrigger.mg_iSelected = sam_iDisplayAdapter;
    mgBitsPerPixelTrigger.mg_iSelected = DepthToSwitch((enum DisplayDepth)(INDEX)sam_iDisplayDepth);
 diff --git a/SamTSE/Sources/SeriousSam/SeriousSam.cpp b/SamTSE/Sources/SeriousSam/SeriousSam.cpp
+index 9437bc4..5c56ee6 100644
 --- a/SamTSE/Sources/SeriousSam/SeriousSam.cpp
 +++ b/SamTSE/Sources/SeriousSam/SeriousSam.cpp
-@@ -968,6 +968,9 @@
+@@ -968,6 +968,9 @@ void PrintDisplayModeInfo(void)
  #ifdef SE1_VULKAN
    else if (_pGfx->gl_eCurrentAPI == GAT_VK) strRes += " (Vulkan)";
  #endif // SE1_VULKAN
@@ -8663,7 +8721,7 @@ diff --git a/SamTSE/Sources/SeriousSam/SeriousSam.cpp b/SamTSE/Sources/SeriousSa
  
  
    CTString strDescr;
-@@ -1453,7 +1456,7 @@
+@@ -1453,7 +1456,7 @@ int SubMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int
              // !!! FIXME: rcg11162001 This sucks.
              // FIXME: DG: we could use SDL_SCANCODE_GRAVE ?
          #ifdef PLATFORM_UNIX
@@ -8672,7 +8730,7 @@ diff --git a/SamTSE/Sources/SeriousSam/SeriousSam.cpp b/SamTSE/Sources/SeriousSa
          #else
          (MapVirtualKey(msg.wParam, 0)==41 // scan code for '~'
          #endif
-@@ -1512,7 +1515,7 @@
+@@ -1512,7 +1515,7 @@ int SubMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int
            (msg.wParam==VK_F1 ||
              // !!! FIXME: ugly.
              #ifdef PLATFORM_UNIX
@@ -8681,7 +8739,7 @@ diff --git a/SamTSE/Sources/SeriousSam/SeriousSam.cpp b/SamTSE/Sources/SeriousSa
              #else
                MapVirtualKey(msg.wParam, 0)==41 // scan code for '~'
              #endif
-@@ -1841,6 +1844,12 @@
+@@ -1841,6 +1844,12 @@ BOOL TryToSetDisplayMode( enum GfxAPIType eGfxAPI, INDEX iAdapter, PIX pixSizeI,
        OpenMainWindowFullScreen(pixSizeI, pixSizeJ);
      }
    #endif // SE1_VULKAN
@@ -8694,7 +8752,7 @@ diff --git a/SamTSE/Sources/SeriousSam/SeriousSam.cpp b/SamTSE/Sources/SeriousSa
  
      bSuccess = _pGfx->SetDisplayMode( eGfxAPI, iAdapter, pixSizeI, pixSizeJ, eColorDepth);
      if( bSuccess && eGfxAPI==GAT_OGL) OpenMainWindowFullScreen( pixSizeI, pixSizeJ);
-@@ -1851,6 +1860,9 @@
+@@ -1851,6 +1860,9 @@ BOOL TryToSetDisplayMode( enum GfxAPIType eGfxAPI, INDEX iAdapter, PIX pixSizeI,
  #ifdef SE1_VULKAN
      if (eGfxAPI == GAT_VK) OpenMainWindowNormal(pixSizeI, pixSizeJ);
  #endif // SE1_VULKAN

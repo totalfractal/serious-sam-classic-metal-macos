@@ -13,8 +13,12 @@ the Vulkan backend, and has no Vulkan loader or MoltenVK dependency. The render 
 > [`totalfractal/serious-sam-classic-vulkan-macos`](https://github.com/totalfractal/serious-sam-classic-vulkan-macos).
 > This repository is the native Metal prototype.
 
-This repository contains only the macOS/Metal patch, documentation and screenshots — **no
-game data and no prebuilt binaries**. You need your own copy of the game(s).
+The patched engine source is the
+[`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
+fork: default branch `metal-prototype` (tag `metal-preview-1`, commit
+`64300adfa7bbf7bb835e21bdea6bef3f5f44c10e`) on top of upstream. This repository is the
+distribution — installer, combined patch, documentation and screenshots. It contains
+**no game data and no prebuilt binaries**. You need your own copy of the game(s).
 
 | TFE — Oasis flyover (Metal) | TFE — Oasis gameplay HUD (Metal) | TSE — TechTest (Metal) |
 |---|---|---|
@@ -33,6 +37,11 @@ game data and no prebuilt binaries**. You need your own copy of the game(s).
 - **TSE** — recorded demo `auto-demo0001` reaches the **TechTest** area (jungle, temple,
   stone geometry, sky).
 - **Fullscreen smoke** — TFE Oasis at 2560×1440 worked.
+- **Installer** — a clean end-to-end run from a fresh copy of this repository cloned the
+  fork at the pinned commit, built and installed both games, created both app bundles and
+  shortcuts, and wrote `sam_iGfxAPI=2` settings. The installed TFE bundle rendered Oasis
+  with the HUD and the installed TSE bundle played the demo. Re-running the installer
+  reused the existing source checkout.
 - `otool -L` on the Metal-only Engine dylib lists `Metal.framework`,
   `QuartzCore.framework`, `Foundation.framework` and **no** `libvulkan` / MoltenVK.
 - Metal API Validation reported no errors in the final runs; the instrumented run was
@@ -52,18 +61,139 @@ verified list and the prototype's limitations.
   `*.gro` archives, `Levels/`, `Scripts/` and the rest of the content.
 - About 2 GB of free disk space.
 
-## Build
+## Installation
 
-The single patch
-[`patches/serioussamclassic-metal-macos.patch`](patches/serioussamclassic-metal-macos.patch)
-applies to `tx00100xt/SeriousSamClassic-VK` @ `510d36f` and contains both the shared macOS
-engine fixes and the native Metal backend.
+One line in Terminal:
 
 ```sh
-git clone https://github.com/tx00100xt/SeriousSamClassic-VK.git
-cd SeriousSamClassic-VK
-git checkout 510d36f901cbe883c56b155b53717e4efdeb6522
-git apply /path/to/repo/patches/serioussamclassic-metal-macos.patch
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-metal-macos/main/quick-install.sh | bash
+```
+
+The script looks for game data in the usual locations (Steam, `~/Downloads`, `~/Desktop`,
+`~/Documents`, `~/Games`) and in an already-installed source tree. If the folders are
+somewhere else, pass them explicitly — a folder with `1_00c.gro` / `SE1_00.gro`, or a
+parent folder that contains both:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-metal-macos/main/quick-install.sh \
+  | bash -s -- "/path/to/Serious Sam Classic TFE" "/path/to/Serious Sam Classic TSE"
+```
+
+Only one game:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-metal-macos/main/quick-install.sh \
+  | bash -s -- --only tfe -- "/path/to/Serious Sam Classic TFE"
+```
+
+Or clone this repository and run the local installer:
+
+```sh
+git clone https://github.com/totalfractal/serious-sam-classic-metal-macos.git
+cd serious-sam-classic-metal-macos
+bash quick-install.sh
+```
+
+Options:
+
+```
+--res 2560x1440   set the initial video mode (WxH)
+--only tfe|tse    build only one part
+--root DIR        install/build directory
+--no-links        do not create shortcuts in ~/Applications
+--skip-deps       do not run brew install for missing dependencies
+--clean           remove build/ and stage/ and rebuild from scratch
+--help
+```
+
+### What the installer does
+
+1. Checks Apple Silicon, the Command Line Tools and the Homebrew dependencies
+   (`cmake ninja sdl2 bison flex libogg libvorbis zlib-ng` and `git`). Missing formulae are
+   installed with `brew install` unless `--skip-deps` is given. **No Vulkan loader,
+   Vulkan headers or MoltenVK are needed.**
+2. Clones `totalfractal/serious-sam-classic-metal-engine` at the pinned commit
+   `64300adfa7bbf7bb835e21bdea6bef3f5f44c10e` into
+   `~/Library/Application Support/SeriousSamClassic-Metal-macOS/source/SeriousSamClassic`.
+   No patch is applied by the installer: the fork branch already contains the Metal backend.
+3. Copies your game data into `SamTFE/` and/or `SamTSE/` (without your Windows `Bin/`),
+   configures with CMake **Ninja**, Release, `arm64`, `USE_SYSTEM_VULKAN=OFF`,
+   `SS_METAL_PROTOTYPE=ON`, builds and installs the binaries into `Bin/`, then links the
+   data files from `Bin/`.
+4. Creates `apps/SeriousSamTFE-Metal.app` and/or `apps/SeriousSamTSE-Metal.app` with icons,
+   start scripts, `Info.plist`, an ad-hoc signature and the usual `~/Applications` shortcuts.
+5. Generates `Scripts/MacSettings.ini` with `sam_iGfxAPI=2;` (**native Metal**) and a video
+   mode based on the main display.
+
+Resulting layout with both games installed (default root):
+
+```
+~/Library/Application Support/SeriousSamClassic-Metal-macOS/
+  source/SeriousSamClassic/       # fork source + your game data
+    SamTFE/ ...
+    SamTSE/ ...
+  build/                          # Ninja build trees
+  apps/SeriousSamTFE-Metal.app
+  apps/SeriousSamTSE-Metal.app
+  logs/tfe-metal-last.log
+  logs/tse-metal-last.log
+  logs/build-tfe.log
+  logs/build-tse.log
+  VERSION.txt
+~/Applications/Serious Sam Classic Metal - The First Encounter.app  → symlink
+~/Applications/Serious Sam Classic Metal - The Second Encounter.app → symlink
+```
+
+The `Metal` suffix is deliberate: these app bundles, bundle IDs, shortcuts and installation
+directory are separate from the Vulkan and native OpenGL builds. The engine's own saves and
+profiles in its standard directories are common to all builds.
+
+### Video mode
+
+The launcher starts the engine from `Bin/` and passes the generated settings with `+script` on
+**every** launch:
+
+```
+~/Library/Application Support/SeriousSamClassic-Metal-macOS/source/SeriousSamClassic/SamTFE/Scripts/MacSettings.ini
+~/Library/Application Support/SeriousSamClassic-Metal-macOS/source/SeriousSamClassic/SamTSE/Scripts/MacSettings.ini
+```
+
+They therefore override choices made in the in-game menu on the next start. Change the values
+in that file, or re-run the installer with `--res WxH`, for example:
+
+```sh
+bash quick-install.sh --res 3456x2160
+```
+
+The generated file contains:
+
+```
+sam_iGfxAPI=2;                 // 2 = native Metal prototype; 0 would be OpenGL
+sam_iScreenSizeI=...;
+sam_iScreenSizeJ=...;
+sam_iAspectSizeI=...;
+sam_iAspectSizeJ=...;
+sam_bFullScreen=1;
+sam_bBorderLess=0;
+sam_bWideScreen=0;
+```
+
+`sam_iGfxAPI=2` is what selects the Metal renderer; Vulkan is not compiled into this build.
+`sam_bWideScreen` is intentionally `0`: it is the old 4:3 letterbox switch, not a 16:9 option;
+the engine detects the display aspect itself. The installer uses the main display's
+resolution and snaps 16:9 / 16:10 sizes (for example 3456×2234 → 3456×2160). For the best
+chance of a usable first launch, the installer starts in fullscreen with the native resolution;
+edit the generated file to choose a window manually. The launcher adds Homebrew's SDL/Sound
+libraries to `DYLD_LIBRARY_PATH`, as required by the upstream build.
+
+## Build from source
+
+The source of truth is the fork's `metal-prototype` branch. Build it directly:
+
+```sh
+git clone --branch metal-prototype \
+  https://github.com/totalfractal/serious-sam-classic-metal-engine.git
+cd serious-sam-classic-metal-engine
 
 # The First Encounter
 cmake -S SamTFE/Sources -B build/tfe-metal-arm64 -G Ninja \
@@ -82,6 +212,19 @@ cmake -S SamTSE/Sources -B build/tse-metal-arm64 -G Ninja \
   -DSS_METAL_PROTOTYPE=ON \
   -DCMAKE_INSTALL_RPATH='@loader_path'
 cmake --build build/tse-metal-arm64 -j
+```
+
+The single patch
+[`patches/serioussamclassic-metal-macos.patch`](patches/serioussamclassic-metal-macos.patch)
+applies to `tx00100xt/SeriousSamClassic-VK` @ `510d36f` and reproduces the same tree. It is
+exactly `git diff 510d36f..metal-prototype` (57 engine files plus a README banner) and
+contains both the shared macOS engine fixes and the native Metal backend:
+
+```sh
+git clone https://github.com/tx00100xt/SeriousSamClassic-VK.git
+cd SeriousSamClassic-VK
+git checkout 510d36f901cbe883c56b155b53717e4efdeb6522
+git apply /path/to/repo/patches/serioussamclassic-metal-macos.patch
 ```
 
 `SS_METAL_PROTOTYPE` defaults to `OFF` and is accepted only on Apple platforms. Enabling it
@@ -151,8 +294,7 @@ mix engine headers with Objective-C++ are described in
   port); only axis-aligned 2D lines are drawn.
 - Windowed 1280×720 was tested, plus one 2560×1440 fullscreen smoke. A full playthrough,
   long sessions, other Macs and other macOS versions were not verified.
-- There is no installer or app bundle in this repository yet. The Vulkan repository's
-  installer and `main` branch stay Vulkan-only.
+- The installed app bundles are ad-hoc signed, not notarized.
 
 ## License and credits
 

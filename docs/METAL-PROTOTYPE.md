@@ -1,7 +1,9 @@
 # Native Metal prototype
 
 Status: **experimental prototype**. This repository is the separate home of the native
-Metal renderer. The Vulkan → MoltenVK port lives in
+Metal renderer. The patched engine source is the
+[`serious-sam-classic-metal-engine`](https://github.com/totalfractal/serious-sam-classic-metal-engine)
+fork, branch `metal-prototype` (tag `metal-preview-1`). The Vulkan → MoltenVK port lives in
 [`totalfractal/serious-sam-classic-vulkan-macos`](https://github.com/totalfractal/serious-sam-classic-vulkan-macos).
 
 It adds a renderer that talks to **Metal directly**. A Metal-only build
@@ -15,15 +17,44 @@ input, game DLLs) and the same game data. The Metal backend is selected with
 
 ## Trying it
 
-Base: `tx00100xt/SeriousSamClassic-VK` @ `510d36f901cbe883c56b155b53717e4efdeb6522` (1.10.7).
-Apply the single combined patch:
+### Installer
+
+On Apple Silicon run:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-metal-macos/main/quick-install.sh | bash
+```
+
+The installer finds your game data (or takes paths after `--`), clones the fork at the pinned
+commit, builds both games with Ninja and creates the Metal `.app` bundles. Options, layout and
+the generated video settings are described in the
+[README installation section](../README.md#installation).
+
+### Build from source
+
+The source of truth is the fork's `metal-prototype` branch, which already contains the shared
+macOS fixes and the Metal backend:
+
+```sh
+git clone --branch metal-prototype \
+  https://github.com/totalfractal/serious-sam-classic-metal-engine.git
+cd serious-sam-classic-metal-engine
+```
+
+Alternatively, base is `tx00100xt/SeriousSamClassic-VK` @
+`510d36f901cbe883c56b155b53717e4efdeb6522` (1.10.7). The combined patch is exactly
+`git diff 510d36f..metal-prototype`; applying it produces the same tree as the fork branch:
 
 ```sh
 git clone https://github.com/tx00100xt/SeriousSamClassic-VK.git
 cd SeriousSamClassic-VK
 git checkout 510d36f901cbe883c56b155b53717e4efdeb6522
 git apply /path/to/repo/patches/serioussamclassic-metal-macos.patch
+```
 
+Build both games:
+
+```sh
 # The First Encounter
 cmake -S SamTFE/Sources -B build/tfe-metal-arm64 -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
@@ -45,7 +76,8 @@ cmake --build build/tse-metal-arm64 -j
 
 The patch contains the macOS engine fixes shared with the Vulkan repository (arm64 CMake
 flags and rpaths, collision-grid guard, scancode input, blood/gore options, GL edge clamp,
-portability code for the optional Vulkan path) plus the native Metal backend. The Metal build
+portability code for the optional Vulkan path) plus the native Metal backend, and a short
+README banner. The Metal build
 needs only the regular engine dependencies (`cmake ninja sdl2 bison flex libogg libvorbis
 zlib-ng`), plus the Metal framework that ships with the macOS SDK. **No Vulkan loader, headers or MoltenVK are needed.**
 `SS_METAL_PROTOTYPE` defaults to `OFF`; it is accepted only on Apple platforms.
@@ -181,6 +213,12 @@ Apple M1 Pro, macOS 26.5.2, arm64, 1280×720 windowed, Metal-only builds
   fullscreen at the display's 2560×1440; the Netricsa screen was closed with Esc and the
   first-person HUD, weapon and crosshair were visible.
   Capture: [fullscreen HUD](../screenshots/tfe-oasis-fullscreen-hud.png).
+- **Installer** — a clean end-to-end install from a fresh copy of this repository cloned the
+  fork's `metal-prototype` branch at `64300ad`, built both games with the Metal-only flags
+  and created both app bundles, shortcuts and `sam_iGfxAPI=2` settings. The installed TFE
+  bundle ran `+level Levels/06_Oasis.wld` with the HUD; the installed TSE bundle played the
+  demo. `otool -L` over the installed binaries found Metal frameworks and no Vulkan or
+  MoltenVK libraries.
 
 ### Not implemented / limits of the prototype
 
@@ -194,5 +232,4 @@ Apple M1 Pro, macOS 26.5.2, arm64, 1280×720 windowed, Metal-only builds
 - Windowed (1280×720) and one fullscreen smoke at 2560×1440 were tested. A full
   playthrough, long sessions, other Macs and other macOS versions are not verified for
   the Metal prototype.
-- There is no installer or app bundle in this repository yet; the Vulkan repository's
-  installer and the `main` branch remain Vulkan-only.
+- The installed app bundles are ad-hoc signed, not notarized.
