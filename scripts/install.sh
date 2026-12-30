@@ -19,7 +19,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ICON_DIR="$REPO_DIR/icons"
 
 FORK_URL="${SS_FORK_URL:-https://github.com/totalfractal/serious-sam-classic-metal-engine.git}"
-FORK_COMMIT="${SS_FORK_COMMIT:-1363dd6992ff9c3cae0e534b6ad24fd142fe0902}"
+FORK_COMMIT="${SS_FORK_COMMIT:-b26787f07f1a8dfc210a6f03fc8be773f0b7ecc7}"
 MACOS_TARGET="${SS_MACOS_TARGET:-11.0}"
 JOBS="${SS_JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 
